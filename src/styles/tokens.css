@@ -36,6 +36,9 @@
   --color-accent-subtle: light-dark(#eaf2fb, #172538);
   --color-focus: light-dark(#0b57a4, #7db4f5);
 
+  /* Highlighted words in search results (<mark>). Text stays --color-text. */
+  --color-mark: light-dark(#fde68a, #5b4708);
+
   /* Notices (warnings, disclaimers). Text stays --color-text. */
   --color-notice-bg: light-dark(#fdf6e3, #2a2414);
   --color-notice-border: light-dark(#9a6b00, #c99a2e);

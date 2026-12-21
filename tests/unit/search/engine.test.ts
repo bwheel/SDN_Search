@@ -196,6 +196,31 @@ describe("SearchEngine", () => {
     expect(engine.search("example", { minScore: 101 }).results).toEqual([]);
   });
 
+  it("filters by kind, program and country without changing scores", () => {
+    const all = engine.search("example", { minScore: 0 });
+    const ids = (filter: Parameters<SearchEngine["search"]>[1]) =>
+      engine.search("example", { minScore: 0, ...filter }).results.map((r) => r.entity.id);
+    const scoreOf = (id: string) => all.results.find((r) => r.entity.id === id)?.score;
+
+    const orgs = engine.search("example", { minScore: 0, filter: { kind: "organization" } });
+    expect(orgs.results.length).toBeGreaterThan(0);
+    expect(orgs.results.every((r) => r.entity.kind === "organization")).toBe(true);
+    expect(orgs.results.every((r) => r.score === scoreOf(r.entity.id))).toBe(true);
+    expect(orgs.total).toBe(orgs.results.length);
+    expect(orgs.unfilteredTotal).toBe(all.total);
+    expect(all.unfilteredTotal).toBe(all.total);
+
+    expect(ids({ filter: { program: "IRAN" } })).toEqual(
+      all.results.filter((r) => r.entity.programs.includes("IRAN")).map((r) => r.entity.id),
+    );
+    expect(ids({ filter: { country: "AE" } })).toEqual(["ofac-sdn:1002"]);
+    // Filters combine; an unknown value matches nothing.
+    expect(ids({ filter: { kind: "vessel", country: "PA" } })).toEqual(["ofac-sdn:1003"]);
+    expect(ids({ filter: { kind: "person", country: "PA" } })).toEqual([]);
+    expect(ids({ filter: { program: "NO-SUCH-PROGRAM" } })).toEqual([]);
+    expect(ids({ filter: { country: "A" } })).toEqual([]);
+  });
+
   it("never throws on odd input", () => {
     for (const q of ["", "   ", "((", '"a" AND NOT b', "*", "\\", "🙂"]) {
       expect(() => engine.search(q)).not.toThrow();

@@ -39,7 +39,16 @@ function init(manifestUrl: string, embedded?: Manifest) {
     const manifest = embedded ?? (await fetchManifest(base));
     status.datasets = manifest.datasets;
     status.entityCount = manifest.entityCount;
-    status.timings.tier1 = await loadTier1(engine, manifest, base);
+    // Report progress in whole percent, so a slow download posts ~100 updates at most.
+    let shown = -1;
+    status.timings.tier1 = await loadTier1(engine, manifest, base, (loaded, total) => {
+      const percent = Math.floor((loaded / total) * 100);
+      if (percent === shown) return;
+      shown = percent;
+      status.progress = { loaded, total };
+      postStatus();
+    });
+    delete status.progress;
     status.names = "ready";
     status.details = "loading";
     postStatus();

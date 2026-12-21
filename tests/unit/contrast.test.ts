@@ -30,11 +30,12 @@ const UI = 3; // 1.4.11 non-text contrast (control borders, focus indicators)
 
 // [foreground, background, minimum]
 const pairs: [string, string, number][] = [
-  ...["bg", "surface", "surface-raised", "accent-subtle", "notice-bg"].map(
+  ...["bg", "surface", "surface-raised", "accent-subtle", "notice-bg", "mark"].map(
     (bg): [string, string, number] => ["text", bg, TEXT],
   ),
   ["text-muted", "bg", TEXT],
   ["text-muted", "surface", TEXT],
+  ["text-muted", "surface-raised", TEXT],
   ...["bg", "surface", "accent-subtle", "notice-bg"].map((bg): [string, string, number] => [
     "accent",
     bg,
@@ -50,6 +51,9 @@ const pairs: [string, string, number][] = [
   ["focus", "surface", UI],
   ["focus", "accent-subtle", UI],
   ["notice-border", "notice-bg", UI],
+  // Search results: the score stripe on each result's left edge.
+  ["accent", "bg", UI],
+  ["notice-border", "bg", UI],
 ];
 
 describe("design token contrast", () => {

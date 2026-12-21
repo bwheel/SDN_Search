@@ -21,7 +21,10 @@ import { url } from "../lib/url.ts";
         <li><a href="#variants">Typos, word order and spelling variants</a></li>
         <li><a href="#ids">Searching by ID number</a></li>
         <li><a href="#scripts">Names in other scripts</a></li>
+        <li><a href="#results">Reading the results</a></li>
         <li><a href="#filters">Filters</a></li>
+        <li><a href="#saving">Saving, sharing, downloading and printing</a></li>
+        <li><a href="#keyboard">Keyboard shortcuts</a></li>
         <li><a href="#limits">Limits</a></li>
       </ul>
     </nav>
@@ -34,10 +37,12 @@ import { url } from "../lib/url.ts";
       <li><strong>Remarks</strong> published with the entry.</li>
     </ul>
     <p>
-      Search runs in your browser, so it first downloads an index of the lists. Names are searchable
-      as soon as their part arrives; ID numbers, addresses and remarks follow a moment later, and the
-      page says so while they load. On a slow mobile connection the first search can take several
-      seconds; after that, searches are instant.
+      Search runs in your browser, so it first downloads an index of the lists, showing how much has
+      arrived. Names are searchable as soon as their part is in; until ID numbers, addresses and
+      remarks follow a moment later, the page says “Searching names; ID numbers, addresses &amp;
+      remarks loading…” and updates the results when they arrive. On a slow mobile connection the
+      first search can take 15 seconds or more; anything you type meanwhile runs as soon as names
+      have loaded, and after that searches are instant.
     </p>
 
     <h2 id="scores">Scores and labels</h2>
@@ -148,8 +153,29 @@ import { url } from "../lib/url.ts";
     </ul>
     <p>If a native-script search finds nothing, search the Latin spelling too.</p>
 
+    <h2 id="results">Reading the results</h2>
+    <p>Each result shows:</p>
+    <ul>
+      <li>the entry's name, which links to its page with every detail the list publishes;</li>
+      <li>the score and its label (Strong, Possible or Weak);</li>
+      <li>the type, the sanctions programs, the countries and the date it was listed;</li>
+      <li>
+        what matched, with the matching words highlighted: the name, an alias (a.k.a.), a former or
+        new name (f.k.a., n.k.a.), a weak alias, an ID number and its type, an address, or the
+        remarks. “Via transliteration” means the match was found by converting between scripts.
+      </li>
+    </ul>
+    <p>
+      The best match comes first. The first 50 results are shown; “Show more results” adds the next
+      50. If very many entries are close to a short or common search, the page says it is showing
+      the best matches: add more of the name to find others.
+    </p>
+
     <h2 id="filters">Filters</h2>
-    <p>Filters narrow the results without changing the scores:</p>
+    <p>
+      Open <strong>Filters</strong> under the search box. They narrow the results without changing
+      the scores:
+    </p>
     <ul>
       <li><strong>Type</strong>: person, organization, vessel or aircraft.</li>
       <li><strong>Program</strong>: the sanctions program the entry is listed under.</li>
@@ -160,9 +186,48 @@ import { url } from "../lib/url.ts";
       <li><strong>Minimum score</strong>: 80 by default (see above).</li>
     </ul>
     <p>
-      The search and its filters are kept in the page address, so you can bookmark a search or come
-      back to it with the browser's back button.
+      “Reset filters” puts them all back to their defaults. When filters hide every result, the page
+      says how many results there are without them.
     </p>
+
+    <h2 id="saving">Saving, sharing, downloading and printing</h2>
+    <ul>
+      <li>
+        The search and its filters are kept in the page address, after a <code>#</code> (for example
+        <code>…/#q=example&amp;kind=person</code>). You can bookmark it, share it, or step back
+        through earlier searches with the browser's back button. Browsers never send this part of
+        the address to a server, so the search stays private; see <a href={url("privacy/")}>Privacy</a>.
+      </li>
+      <li>
+        <strong>Download results (CSV)</strong> saves every result of the current search, not only
+        the ones shown, with its score, label, what matched and a link to its page. The file is made
+        in your browser. It uses UTF-8; see <a href={url("data/")}>Data &amp; downloads</a> for
+        opening it in Excel.
+      </li>
+      <li>
+        <strong>Print</strong> prints the search, its filters, the data date and every result, with
+        the link to each entry's page.
+      </li>
+    </ul>
+
+    <h2 id="keyboard">Keyboard shortcuts</h2>
+    <div class="table-scroll">
+      <table>
+        <caption>Keyboard shortcuts on the search page</caption>
+        <thead>
+          <tr><th scope="col">Key</th><th scope="col">What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>/</kbd></td><td>Go to the search box from anywhere on the page.</td></tr>
+          <tr><td><kbd>Down arrow</kbd> in the search box</td><td>Go to the first result.</td></tr>
+          <tr><td><kbd>Down arrow</kbd> and <kbd>Up arrow</kbd> on a result</td><td>Go to the next or previous result; <kbd>Up arrow</kbd> on the first result goes back to the search box.</td></tr>
+          <tr><td><kbd>Home</kbd> and <kbd>End</kbd> on a result</td><td>Go to the first or last result shown.</td></tr>
+          <tr><td><kbd>Enter</kbd> on a result</td><td>Open the entry's page.</td></tr>
+          <tr><td><kbd>Esc</kbd> in the search box</td><td>Clear the search.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Everything else works with <kbd>Tab</kbd> and the usual keys.</p>
 
     <h2 id="limits">Limits</h2>
     <ul>

@@ -16,11 +16,14 @@ test("a missing page answers 404 with the not-found page", async ({ page }) => {
   await expect(page).toHaveURL(/\/SDN_Search\/help\/$/);
 });
 
-test("the 404 search form submits to the search page", async ({ page }) => {
+// More in search.spec.ts: no request carries the search, with or without JavaScript.
+test("the 404 search form opens the search page with the search in the fragment", async ({
+  page,
+}) => {
   await page.goto("nope/");
   await page.getByLabel("Search the sanctions lists").fill("al-qaida");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page).toHaveURL(/\/SDN_Search\/\?q=al-qaida$/);
+  await expect(page).toHaveURL(/\/SDN_Search\/#q=al-qaida$/);
 });
 
 test("robots.txt allows crawling and names the sitemap", async ({ request }) => {

@@ -2,6 +2,7 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import downloads from "./src/integrations/downloads.ts";
+import searchIndex from "./src/integrations/search-index.ts";
 
 export default defineConfig({
   site: "https://bwheel.github.io",
@@ -17,5 +18,7 @@ export default defineConfig({
     // Pages marked noindex (404, tombstones) must be filtered out here too.
     sitemap({ filter: (page) => !/\/404\/?$/.test(page) }),
     downloads(),
+    // The search index, at /search/ (pnpm index:build first).
+    searchIndex(),
   ],
 });
