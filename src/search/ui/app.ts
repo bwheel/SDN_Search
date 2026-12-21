@@ -11,7 +11,7 @@
 //   - each filter change adds an entry;
 //   - back/forward and hand-edited fragments arrive as popstate/hashchange.
 
-import { formatCount } from "../../lib/format.ts";
+import { formatBytes, formatCount } from "../../lib/format.ts";
 import type { EntityKind } from "../../lib/schema.ts";
 import { SearchClient, type SearchStatus, SupersededError } from "../client.ts";
 import type { SearchResponse } from "../engine.ts";
@@ -61,10 +61,6 @@ const $ = <T extends HTMLElement>(id: string): T => {
 const plural = (n: number, one: string, many: string) =>
   `${formatCount(n)} ${n === 1 ? one : many}`;
 const quoted = (q: string) => `“${q.trim()}”`;
-
-function formatMB(bytes: number): string {
-  return `${(bytes / 1e6).toFixed(1)} MB`;
-}
 
 export function startSearchPage(): void {
   // An old-style address (/?q=…) moves into the fragment before anything else.
@@ -260,7 +256,7 @@ export function startSearchPage(): void {
       const percent = p ? Math.floor((p.loaded / p.total) * 100) : 0;
       el.progress.value = percent;
       el.statusText.textContent =
-        `Loading the search index (${formatMB(tier1Bytes)}): ${percent}%. ` +
+        `Loading the search index (${formatBytes(tier1Bytes)}): ${percent}%. ` +
         "On a slow connection the first search can take 15 seconds or more; " +
         (state.q.trim()
           ? "yours will run as soon as names have loaded."
@@ -359,6 +355,13 @@ export function startSearchPage(): void {
 
   function showResults(res: SearchResponse | null) {
     if (!loadFailed) el.error.hidden = true;
+    // A new response (e.g. tier 2 arriving) must not pull focus out from under
+    // someone moving through the results: keep it on the same entry if it is still listed.
+    const focused =
+      document.activeElement instanceof HTMLAnchorElement &&
+      el.list.contains(document.activeElement)
+        ? document.activeElement.getAttribute("href")
+        : null;
     el.list.replaceChildren();
     shown = 0;
     if (!res) {
@@ -424,6 +427,12 @@ export function startSearchPage(): void {
       el.emptyLower.textContent = `Show weaker matches (minimum score ${LOWER_MIN})`;
     }
     showMore(false);
+    if (focused) {
+      const same = [...el.list.querySelectorAll<HTMLAnchorElement>(".result-link")].find(
+        (a) => a.getAttribute("href") === focused,
+      );
+      (same ?? el.input).focus();
+    }
     if (res.results.length && !firstResultMarked) {
       firstResultMarked = true;
       performance.mark("sss:first-result");
