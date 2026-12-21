@@ -50,6 +50,8 @@ export interface DatasetInfo {
   id: string;
   title: string;
   dataAsOf: string;
+  /** sha256 of the source file the snapshot came from (meta.json), so the site build can tell a stale index. */
+  sha256?: string;
 }
 
 export interface SummaryFile {

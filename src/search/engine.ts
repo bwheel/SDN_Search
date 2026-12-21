@@ -49,6 +49,17 @@ export interface SearchOptions {
   minScore?: number;
   /** At most this many results. Default 100. */
   limit?: number;
+  /** Only entities that pass every filter given (§7.1: kind, program, country). */
+  filter?: SearchFilter;
+}
+
+/** Result filters. They narrow the results and never change a score. */
+export interface SearchFilter {
+  kind?: EntityKind;
+  /** A program code as the source writes it, e.g. "SDGT". */
+  program?: string;
+  /** An ISO 3166 code (or XK, AN), as in Entity.countries. */
+  country?: string;
 }
 
 export interface EntitySummary {
@@ -91,8 +102,10 @@ export interface SearchResponse {
   normalized: string;
   /** Results at or above minScore, best first, at most `limit`. */
   results: SearchResult[];
-  /** How many entities reached minScore (may exceed results.length). */
+  /** How many entities reached minScore and passed the filters (may exceed results.length). */
   total: number;
+  /** How many reached minScore before the filters; equals `total` without filters. */
+  unfilteredTotal: number;
   /**
    * True if a field had more candidates than were rescored: `total` is then
    * a lower bound, and a more specific query may find more.
@@ -259,6 +272,7 @@ export class SearchEngine {
       normalized,
       results: [],
       total: 0,
+      unfilteredTotal: 0,
       capped: false,
       searched: { names: this.tier1Ready, details: this.tier2Ready },
       missingTranslit: [],
@@ -281,8 +295,11 @@ export class SearchEngine {
     }
     if (this.tier2Ready) this.searchIds(query, offer);
 
-    const ranked = [...best.values()]
-      .filter((c) => c.score >= minScore)
+    const reached = [...best.values()].filter((c) => c.score >= minScore);
+    response.unfilteredTotal = reached.length;
+    const passes = this.filterTest(options.filter);
+    const ranked = reached
+      .filter((c) => passes(c.entity))
       .sort(
         (a, b) =>
           b.score - a.score ||
@@ -428,6 +445,24 @@ export class SearchEngine {
   }
 
   // ── Helpers ─────────────────────────────────────────────────────────────
+
+  /** A test for entity indexes against a filter, on the raw summary rows. */
+  private filterTest(filter: SearchFilter | undefined): (entity: number) => boolean {
+    const s = this.requireSummary();
+    const { kind, program, country } = filter ?? {};
+    if (!kind && !program && !country) return () => true;
+    const kindIndex = kind ? s.kinds.indexOf(kind) : -1;
+    const programIndex = program ? s.programs.indexOf(program) : -1;
+    return (entity) => {
+      const row = s.entities[entity];
+      if (!row) return false;
+      const [, , , k, programs, countries] = row;
+      if (kind && k !== kindIndex) return false;
+      if (program && !programs.includes(programIndex)) return false;
+      if (country && !` ${countries} `.includes(` ${country} `)) return false;
+      return true;
+    };
+  }
 
   private prep(display: string): Prepared {
     let p = this.prepared.get(display);

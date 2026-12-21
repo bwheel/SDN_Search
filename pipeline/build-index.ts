@@ -320,7 +320,10 @@ export async function readDatasets(snapshotDir: string): Promise<DatasetInput[]>
       console.error(`${adapter.id}: no snapshot in ${snapshotDir}, skipped`);
       continue;
     }
-    out.push({ info: { id: adapter.id, title: adapter.title, dataAsOf: meta.dataAsOf }, entities });
+    out.push({
+      info: { id: adapter.id, title: adapter.title, dataAsOf: meta.dataAsOf, sha256: meta.sha256 },
+      entities,
+    });
   }
   if (out.length === 0) {
     throw new Error(

@@ -13,6 +13,8 @@ export interface SearchStatus {
   /** Tier 2: identifiers, addresses, remarks. Searches before it is ready cover names only. */
   details: TierState;
   error?: string;
+  /** While names load: bytes received of the tier-1 total (after HTTP decompression). */
+  progress?: { loaded: number; total: number };
   datasets?: DatasetInfo[];
   entityCount?: number;
   timings: { tier1?: LoadTimings; tier2?: LoadTimings };

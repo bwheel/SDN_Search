@@ -39,16 +39,48 @@ export async function fetchManifest(manifestUrl: URL): Promise<Manifest> {
 
 const now = () => performance.now();
 
+/**
+ * A response body as text. With `onBytes`, the body is read as a stream and
+ * each chunk's size reported (bytes after HTTP decompression, so they add up
+ * to the manifest's `bytes`).
+ */
+async function readText(res: Response, onBytes?: (n: number) => void): Promise<string> {
+  if (!onBytes || !res.body) return res.text();
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  const parts: string[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    onBytes(value.byteLength);
+    parts.push(decoder.decode(value, { stream: true }));
+  }
+  parts.push(decoder.decode());
+  return parts.join("");
+}
+
+/** Download progress: bytes received so far, of `total`. */
+export type OnProgress = (loaded: number, total: number) => void;
+
 /** Tier 1: the summary store and the names index. */
 export async function loadTier1(
   engine: SearchEngine,
   manifest: Manifest,
   base: URL,
+  onProgress?: OnProgress,
 ): Promise<LoadTimings> {
   const t0 = now();
+  const total = manifest.tier1.summary.bytes + manifest.tier1.names.bytes;
+  let loaded = 0;
+  const onBytes = onProgress
+    ? (n: number) => {
+        loaded += n;
+        onProgress(Math.min(loaded, total), total);
+      }
+    : undefined;
   const [summaryText, namesText] = await Promise.all([
-    fetchOk(url(base, manifest.tier1.summary)).then((r) => r.text()),
-    fetchOk(url(base, manifest.tier1.names)).then((r) => r.text()),
+    fetchOk(url(base, manifest.tier1.summary)).then((r) => readText(r, onBytes)),
+    fetchOk(url(base, manifest.tier1.names)).then((r) => readText(r, onBytes)),
   ]);
   const t1 = now();
   engine.loadTier1(JSON.parse(summaryText) as SummaryFile, namesText);

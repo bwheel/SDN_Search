@@ -1,14 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": [
-    "dist",
-    "dist-legacy",
-    "data",
-    "node_modules",
-    "playwright-report",
-    "test-results"
-  ],
+  "exclude": ["dist", "dist-legacy", "data", "node_modules", "playwright-report", "test-results"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
