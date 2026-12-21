@@ -455,7 +455,7 @@ describe("site size report", () => {
     expect(PAGES_LIMIT_BYTES).toBe(1e9);
     expect(ok.level).toBe("ok");
     expect(ok.headline).toBe(
-      "Site output 266.0 MB in 19,700 files: 26.6 % of the 1000.0 MB GitHub Pages limit",
+      "Site output 266.0 MB in 19,700 files: 26.6 % of the 1 GB GitHub Pages limit",
     );
     expect(ok.markdown).toContain("| ofac-sdn | 19,635 | 213.0 MB | 39.0 MB | 252.0 MB | 25.2 % |");
     expect(ok.markdown).toContain("search index 14.0 MB");

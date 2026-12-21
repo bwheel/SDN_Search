@@ -109,7 +109,7 @@ export function siteReport(
 ): SiteReport {
   const share = size.total.bytes / limit;
   const level: Level = share > 1 ? "error" : share >= WARN_SHARE ? "warning" : "ok";
-  const headline = `Site output ${mb(size.total.bytes)} in ${size.total.files.toLocaleString("en-US")} files: ${pct(share)} of the ${mb(limit)} GitHub Pages limit`;
+  const headline = `Site output ${mb(size.total.bytes)} in ${size.total.files.toLocaleString("en-US")} files: ${pct(share)} of the ${limit / 1e9} GB GitHub Pages limit`;
 
   const datasets = [
     ...new Set([...Object.keys(size.entities), ...Object.keys(size.downloads)]),
