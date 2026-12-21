@@ -65,8 +65,8 @@ const datasets = await getDatasets();
     <p>
       An automated job checks each source {site.refreshSchedule}. When the publisher has released a
       new version, the job downloads it, checks it (a sudden large change stops the update for a
-      person to review), records what changed, and rebuilds the site. If nothing changed, nothing
-      is rebuilt. The date each list was last published is shown at the bottom of every page.
+      person to review), records <a href={url("changes/")}>what changed</a>, and rebuilds the site.
+      If nothing changed, nothing is rebuilt. The date each list was last published is shown at the bottom of every page.
     </p>
 
     <h2>How it works</h2>

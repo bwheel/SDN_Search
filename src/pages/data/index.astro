@@ -106,8 +106,8 @@ const datasets = await getDatasets();
     <h2>Updates</h2>
     <p>
       Each source is checked {site.refreshSchedule}. When the publisher has released a new version,
-      the data is checked, changes since the previous version are recorded, and the site and these
-      files are rebuilt. When nothing has changed, the files stay as they are. The publisher's own
+      the data is checked, <a href={url("changes/")}>changes since the previous version</a> are
+      recorded (also as an RSS feed), and the site and these files are rebuilt. When nothing has changed, the files stay as they are. The publisher's own
       “data as of” date is shown on each list's page and at the bottom of every page.
     </p>
 
