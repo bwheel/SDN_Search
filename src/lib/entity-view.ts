@@ -150,10 +150,16 @@ export function orderedNames(names: readonly Name[]): Name[] {
 
 const scriptNames = new Intl.DisplayNames(["en"], { type: "script", fallback: "code" });
 
-/** ISO 15924 code → English name: "Cyrl" → "Cyrillic", "Hans" → "Simplified Han". */
+/** Where ICU's short names ("Simplified") say too little on their own. */
+const SCRIPT_NAMES: Record<string, string> = {
+  Hans: "Chinese (simplified)",
+  Hant: "Chinese (traditional)",
+};
+
+/** ISO 15924 code → English name: "Cyrl" → "Cyrillic", "Hans" → "Chinese (simplified)". */
 export function scriptName(code: string | undefined): string {
   if (!code) return "";
-  return scriptNames.of(code) ?? code;
+  return SCRIPT_NAMES[code] ?? scriptNames.of(code) ?? code;
 }
 
 // ── Facts ─────────────────────────────────────────────────────────────────
