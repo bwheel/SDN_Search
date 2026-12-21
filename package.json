@@ -22,13 +22,13 @@
     "test:e2e": "playwright test",
     "data:fixture": "node -e \"console.error('data:fixture is implemented in Phase 1'); process.exit(1)\"",
     "data:refresh": "node -e \"console.error('data:refresh is implemented in Phase 1'); process.exit(1)\"",
-    "spike:fetch": "node spike/fetch.ts",
     "spike:parse": "node spike/parse.ts",
     "spike:index": "node spike/build-index.ts",
     "spike:bench": "node spike/bench-worker.ts",
     "spike:pages": "node spike/build-pages.ts"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.2",
     "minisearch": "^7.2.0",
     "saxes": "^6.0.0"
@@ -39,6 +39,7 @@
     "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "any-ascii": "^0.3.3",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
