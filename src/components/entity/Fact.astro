@@ -1,0 +1,19 @@
+---
+// One fact's value, with the source's note. Websites and email addresses are
+// plain text on purpose: the site never links to a sanctioned party's pages.
+import type { Fact } from "../../lib/schema.ts";
+
+interface Props {
+  fact: Fact;
+}
+
+const { fact } = Astro.props;
+---
+
+<span dir="auto" class="value">{fact.value}</span>{fact.note && <span class="muted"> ({fact.note})</span>}
+
+<style>
+  .value {
+    overflow-wrap: anywhere;
+  }
+</style>

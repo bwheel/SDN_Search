@@ -29,6 +29,9 @@ export interface DatasetInfo {
   publisher: DatasetAdapter["publisher"];
   license: DatasetAdapter["license"];
   sourceUrl: string;
+  /** The publisher's own page for one entry, and what that site is called. */
+  officialRecordUrl: (sourceId: string) => string;
+  officialRecordName: string;
   meta: SourceMeta;
   /** The downloads (meta.json of the export) and where they are on disk. */
   exports: ExportMeta;
@@ -42,6 +45,9 @@ const dataDir = (): string => resolve("data");
 export const exportsRoot = (env: NodeJS.ProcessEnv = process.env): string =>
   resolve(env.SSS_EXPORTS_DIR ?? join(dataDir(), "exports"));
 
+/** The snapshot the site is built from: $SSS_DATA_DIR, else data/live, else data/fixture. */
+export const snapshotRoot = (): string => resolve(resolveSnapshotDir(process.env, dataDir()));
+
 let cached: Promise<DatasetInfo[]> | undefined;
 
 /** Every enabled dataset, in registry order. Fails the build on missing or stale data. */
@@ -51,7 +57,7 @@ export function getDatasets(): Promise<DatasetInfo[]> {
 }
 
 async function loadDatasets(): Promise<DatasetInfo[]> {
-  const snapshotDir = resolve(resolveSnapshotDir(process.env, dataDir()));
+  const snapshotDir = snapshotRoot();
   const root = exportsRoot();
   return Promise.all(
     adapters.map(async (adapter): Promise<DatasetInfo> => {
@@ -82,6 +88,8 @@ async function loadDatasets(): Promise<DatasetInfo[]> {
         publisher: adapter.publisher,
         license: adapter.license,
         sourceUrl: adapter.sourceUrl,
+        officialRecordUrl: (sourceId) => adapter.officialRecordUrl(sourceId),
+        officialRecordName: adapter.officialRecordName ?? adapter.publisher.name,
         meta,
         exports,
         exportsDir,

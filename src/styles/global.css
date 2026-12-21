@@ -234,6 +234,40 @@ textarea {
   color: inherit;
 }
 
+/* A link up to the parent page, above the h1. */
+.breadcrumb {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* Label / value pairs (data set facts, entity summaries). */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  max-width: var(--measure);
+}
+
+.facts dt {
+  font-weight: var(--weight-semibold);
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (max-width: 30rem) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .facts dd {
+    margin-bottom: var(--space-3);
+  }
+}
+
 /* The inline script in Head.astro adds .js to <html> before first paint. */
 .js .no-js-only {
   display: none;

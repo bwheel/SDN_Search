@@ -1,0 +1,32 @@
+---
+// /entity/<dataset>/<id>/: one page per live entry, and a tombstone for each
+// removed one, at the same address (PLAN.md §2, §7.1). The paths match
+// entityPath(), which the search results and their CSV link to.
+import type { GetStaticPaths } from "astro";
+import EntityPage from "../../../components/entity/EntityPage.astro";
+import TombstonePage from "../../../components/entity/TombstonePage.astro";
+import { getEntityData } from "../../../lib/entity-data.ts";
+
+export const getStaticPaths = (async () => {
+  const data = await getEntityData();
+  const live = [...data.entities.values()].map((e) => ({
+    params: { dataset: e.dataset, id: e.sourceId },
+    props: { id: e.id },
+  }));
+  const removed = [...data.tombstones.values()].map((t) => {
+    const [dataset = "", ...rest] = t.id.split(":");
+    return { params: { dataset, id: rest.join(":") }, props: { id: t.id } };
+  });
+  return [...live, ...removed];
+}) satisfies GetStaticPaths;
+
+interface Props {
+  id: string;
+}
+
+const data = await getEntityData();
+const entity = data.entities.get(Astro.props.id);
+const tombstone = data.tombstones.get(Astro.props.id);
+---
+
+{entity ? <EntityPage entity={entity} data={data} /> : tombstone && <TombstonePage tombstone={tombstone} data={data} />}

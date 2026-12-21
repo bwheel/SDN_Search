@@ -1,0 +1,41 @@
+---
+// "History on this site": the change log entries about one entry, newest
+// first, each linked to its change page. Shown only when there are any.
+import type { HistoryEvent } from "../../lib/entity-view.ts";
+import { fieldList } from "../../lib/entity-view.ts";
+import { formatDate } from "../../lib/format.ts";
+import { url } from "../../lib/url.ts";
+
+interface Props {
+  events: HistoryEvent[];
+  /** Name of the list, e.g. "OFAC SDN list". */
+  listName: string;
+}
+
+const { events, listName } = Astro.props;
+const words = (e: HistoryEvent) =>
+  e.action === "added"
+    ? `Added to the ${listName}`
+    : e.action === "removed"
+      ? `Removed from the ${listName}`
+      : `Changed: ${fieldList(e.fields)}`;
+---
+
+{
+  events.length > 0 && (
+    <section aria-labelledby="history">
+      <h2 id="history">History</h2>
+      <p class="muted small">Changes recorded by this site since it started keeping a change log.</p>
+      <ul class="history">
+        {events.map((e) => (
+          <li>
+            <a href={url(`changes/${e.date}/`)}>
+              <time datetime={e.date}>{formatDate(e.date)}</time>
+            </a>
+            : {words(e)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
