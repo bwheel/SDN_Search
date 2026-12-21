@@ -1,0 +1,61 @@
+---
+// The page frame: <head>, skip link, header, main column and footer.
+import Head from "../components/Head.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} description={description} noindex={noindex} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link no-print" href="#main">Skip to main content</a>
+    <SiteHeader />
+    <main id="main" tabindex="-1" class="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: var(--space-2);
+    top: var(--space-2);
+    z-index: 10;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-semibold);
+    border-radius: var(--radius);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .main {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--space-6) var(--gutter) var(--space-8);
+    flex: 1;
+  }
+
+  .main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+// The site mark: a magnifier over list lines. Same drawing as favicon.svg.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <rect width="32" height="32" rx="7" fill="var(--color-accent)" />
+  <path d="M8 10h9M8 15h6M8 20h5" stroke="var(--color-on-accent)" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="19.5" cy="18.5" r="4.6" fill="none" stroke="var(--color-on-accent)" stroke-width="2.4" />
+  <path d="M23 22l3.2 3.2" stroke="var(--color-on-accent)" stroke-width="2.6" stroke-linecap="round" />
+</svg>

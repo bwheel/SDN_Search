@@ -26,6 +26,7 @@
     "index:build": "node pipeline/build-index.ts",
     "golden": "node tests/golden/report.ts",
     "bench:search": "node tests/bench/search-bench.ts",
+    "bench:pages": "node tests/bench/page-weight.ts",
     "spike:parse": "node spike/parse.ts",
     "spike:index": "node spike/build-index.ts",
     "spike:bench": "node spike/bench-worker.ts",

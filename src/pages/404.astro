@@ -1,0 +1,60 @@
+---
+// GitHub Pages serves this for any missing path under the site, so every
+// link here is root-relative (url()), never relative to the current path.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/url.ts";
+---
+
+<BaseLayout title="Page not found" noindex>
+  <div class="prose">
+    <h1>Page not found</h1>
+    <p class="lead">There is no page at this address. It may have moved, or the link may be mistyped.</p>
+
+    <form class="search" action={url()} method="get" role="search">
+      <label for="q404">Search the sanctions lists</label>
+      <div class="row">
+        <input id="q404" name="q" type="search" autocomplete="off" spellcheck="false" />
+        <button class="button" type="submit">Search</button>
+      </div>
+    </form>
+
+    <p>Or try one of these:</p>
+    <ul>
+      <li><a href={url()}>Search</a></li>
+      <li><a href={url("data/")}>Data &amp; downloads</a></li>
+      <li><a href={url("help/")}>How to search</a></li>
+      <li><a href={url("about/")}>About</a></li>
+    </ul>
+    <p class="muted">
+      Looking for an entry that was on a list? Entries removed from a list keep a page saying when
+      they were removed.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .search {
+    margin: var(--space-5) 0 var(--space-6);
+  }
+
+  label {
+    display: block;
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--space-2);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  input {
+    flex: 1 1 16rem;
+    min-height: 2.5rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+</style>

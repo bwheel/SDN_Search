@@ -1,0 +1,96 @@
+/*
+ * Design tokens (PLAN.md §7.3): a calm, neutral civic palette with one accent.
+ *
+ * Every color is written once as light-dark(<light>, <dark>). Which half
+ * applies follows `color-scheme` on the root element:
+ *   - no data-theme      → "light dark": the system setting decides;
+ *   - data-theme="light" → light;
+ *   - data-theme="dark"  → dark.
+ * The inline script in Head.astro sets data-theme from localStorage before
+ * first paint, so a saved choice never flashes the other theme.
+ *
+ * tests/unit/contrast.test.ts checks the text and UI pairs below against
+ * WCAG 2.2 AA in both themes. Keep the pairs it lists in step with this file.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --color-bg: light-dark(#ffffff, #14171b);
+  --color-surface: light-dark(#f4f5f7, #1c2026);
+  --color-surface-raised: light-dark(#ffffff, #232830);
+
+  /* Text */
+  --color-text: light-dark(#1b1f24, #e6e8eb);
+  --color-text-muted: light-dark(#545b66, #a7afba);
+
+  /* Lines: hairlines are decorative; --color-border-strong marks UI (3:1). */
+  --color-border: light-dark(#d9dde2, #323840);
+  --color-border-strong: light-dark(#7b838e, #7d8693);
+
+  /* The one accent: links, focus, primary actions. */
+  --color-accent: light-dark(#0b57a4, #7db4f5);
+  --color-accent-hover: light-dark(#083f78, #a9cdf8);
+  --color-on-accent: light-dark(#ffffff, #0e1319);
+  --color-accent-subtle: light-dark(#eaf2fb, #172538);
+  --color-focus: light-dark(#0b57a4, #7db4f5);
+
+  /* Notices (warnings, disclaimers). Text stays --color-text. */
+  --color-notice-bg: light-dark(#fdf6e3, #2a2414);
+  --color-notice-border: light-dark(#9a6b00, #c99a2e);
+
+  /* Type: system fonts (no downloads, every script the OS has). */
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+
+  --leading-tight: 1.25;
+  --leading: 1.6;
+
+  --weight-normal: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Space (rem), roughly ×1.5 per step */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Layout */
+  --measure: 70ch;
+  --page-width: 72rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 2px;
+  --duration: 150ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+}

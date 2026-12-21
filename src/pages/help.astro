@@ -1,0 +1,206 @@
+---
+// How to search (PLAN.md §7.1 /help/). The numbers here (labels, threshold,
+// field caps) come from src/lib/score.ts and PLAN.md §15.3; keep them in step.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/url.ts";
+---
+
+<BaseLayout title="How to search" description="How matching works: scores and labels, typos and spelling variants, ID numbers, other scripts, and the limits of fuzzy search.">
+  <div class="prose">
+    <h1>How to search</h1>
+    <p class="lead">
+      Type a name, an ID number or part of an address. Results appear as you type, best match first,
+      each with a score from 0 to 100 and a note on what matched.
+    </p>
+
+    <nav aria-labelledby="toc-heading" class="toc">
+      <h2 id="toc-heading" class="toc-heading">On this page</h2>
+      <ul>
+        <li><a href="#searched">What is searched</a></li>
+        <li><a href="#scores">Scores and labels</a></li>
+        <li><a href="#variants">Typos, word order and spelling variants</a></li>
+        <li><a href="#ids">Searching by ID number</a></li>
+        <li><a href="#scripts">Names in other scripts</a></li>
+        <li><a href="#filters">Filters</a></li>
+        <li><a href="#limits">Limits</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="searched">What is searched</h2>
+    <ul>
+      <li><strong>Names and aliases</strong>, including former names, weak aliases and names in other scripts.</li>
+      <li><strong>ID numbers</strong>: passports, national IDs, company registrations, vessel IMO numbers, aircraft serial and tail numbers, crypto wallet addresses, SWIFT/BIC codes and more.</li>
+      <li><strong>Addresses and places</strong>.</li>
+      <li><strong>Remarks</strong> published with the entry.</li>
+    </ul>
+    <p>
+      Search runs in your browser, so it first downloads an index of the lists. Names are searchable
+      as soon as their part arrives; ID numbers, addresses and remarks follow a moment later, and the
+      page says so while they load. On a slow mobile connection the first search can take several
+      seconds; after that, searches are instant.
+    </p>
+
+    <h2 id="scores">Scores and labels</h2>
+    <p>
+      Every result has a score from 0 to 100 for how closely it matches what you typed, and a label
+      in words:
+    </p>
+    <div class="table-scroll">
+      <table>
+        <caption>Score labels</caption>
+        <thead>
+          <tr><th scope="col">Label</th><th scope="col">Score</th><th scope="col">What it usually means</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Strong</th><td class="nowrap">90 or more</td><td>The same name, or the same name with a small difference such as a typo, a missing particle or a different word order. An exact ID number match scores 100.</td></tr>
+          <tr><th scope="row">Possible</th><td class="nowrap">75 to 89</td><td>Close but not the same: a spelling variant, a partial name, or a match on an address or in the remarks. Worth a careful look.</td></tr>
+          <tr><th scope="row">Weak</th><td class="nowrap">below 75</td><td>Some resemblance only. Most weak results are a different person or company.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>By default, results scoring below 80 are hidden.</strong> In testing against more than
+      a hundred real searches, that threshold kept nearly every true match while hiding most false
+      ones. You can lower it in the filters to see weaker matches, or raise it to see only the
+      closest ones.
+    </p>
+    <p>A few rules shape the score:</p>
+    <ul>
+      <li>Names count most. A match on an address scores at most 90, and one in the remarks at most 85.</li>
+      <li>A <em>weak alias</em> (one the publisher marks as low quality) scores 10 points lower.</li>
+      <li>A match found by converting between scripts scores 3 points lower.</li>
+      <li>Searches made only of very common or very short words, such as <code>al</code>, <code>co ltd</code> or <code>mohammed</code>, score lower. Add more of the name.</li>
+    </ul>
+    <div class="notice">
+      <p>
+        <strong>A score is not a verdict.</strong> A high score means the names are alike, not that
+        the result is the person or company you are checking. Compare dates of birth, nationality, ID
+        numbers and addresses, and verify on the official record linked from each entry.
+      </p>
+    </div>
+
+    <h2 id="variants">Typos, word order and spelling variants</h2>
+    <p>You do not need the exact spelling or order:</p>
+    <ul>
+      <li><strong>Word order</strong> does not matter: <code>putin vladimir</code> finds <code>Vladimir Putin</code>.</li>
+      <li><strong>Typos</strong>: one or two wrong, missing, extra or swapped letters per word are allowed, depending on its length (<code>vladmir puttin</code>).</li>
+      <li><strong>Transliteration variants</strong>: names written in Latin letters in different ways still match, such as <code>muhammad</code> and <code>mohammed</code>, or <code>hezbollah</code> and <code>hizballah</code>.</li>
+      <li><strong>Accents, capitals and punctuation</strong> are ignored: <code>jose</code> finds <code>José</code>; <code>al-qaida</code>, <code>al qaida</code> and <code>alqaida</code> all work, as do <code>O'Brien</code> and <code>obrien</code>.</li>
+      <li><strong>Partial words</strong>: the last word you type also matches the start of a longer word, so results appear while you are still typing (<code>vlad</code> finds <code>Vladimir</code>).</li>
+    </ul>
+    <p>
+      Adding more of the name (a middle name, a family name, the company's full name) usually
+      brings the right result to the top.
+    </p>
+
+    <h2 id="ids">Searching by ID number</h2>
+    <ul>
+      <li>
+        Type the <strong>whole number</strong>. ID numbers match exactly, not fuzzily: a partial
+        number or one with a wrong digit finds nothing.
+      </li>
+      <li>
+        <strong>Spaces, dashes, dots and slashes do not matter</strong>, and neither do capitals:
+        <code>AB-123 456</code>, <code>ab123456</code> and <code>AB.123.456</code> are the same
+        search.
+      </li>
+      <li>
+        <strong>IMO numbers</strong> for vessels work with or without “IMO”: <code>IMO 9123456</code>,
+        <code>IMO9123456</code> and <code>9123456</code> all find the same vessel.
+      </li>
+      <li>
+        You can add a word to the number, such as <code>passport AB123456</code>; each word
+        containing a digit is also tried on its own.
+      </li>
+      <li>
+        An exact ID match scores 100 and is labelled as an ID match. Numbers shorter than 4
+        characters are not looked up as IDs.
+      </li>
+    </ul>
+
+    <h2 id="scripts">Names in other scripts</h2>
+    <p>
+      You can search in Cyrillic, Arabic, Chinese, Korean, Greek and other scripts as well as in
+      Latin letters. <strong>This works best when the list itself has the name in that
+      script.</strong> Many entries do, and then a native-script search is as reliable as a Latin
+      one.
+    </p>
+    <p>
+      When the list has the name only in Latin letters, the search converts what you typed into
+      Latin letters and tries that. This works well for alphabets such as Cyrillic and Greek, but
+      less well for some scripts:
+    </p>
+    <ul>
+      <li>
+        <strong>Korean</strong>: the conversion uses the South Korean standard (Revised
+        Romanization), while the list mostly spells North Korean names another way
+        (McCune-Reischauer). <code>김정은</code> becomes “gim jeong eun”, which does not find
+        <code>KIM Jong Un</code>. Short one-syllable Korean names also produce more near-misses.
+      </li>
+      <li>
+        <strong>Arabic</strong>: Arabic script usually leaves out short vowels, so the conversion
+        has consonants only: <code>بشار</code> becomes “bshr”, far from <code>Bashar</code>.
+      </li>
+      <li>
+        <strong>Japanese</strong>: kanji are read as Chinese, so a Japanese name in kanji converts to
+        its Chinese reading, not the Japanese one.
+      </li>
+    </ul>
+    <p>If a native-script search finds nothing, search the Latin spelling too.</p>
+
+    <h2 id="filters">Filters</h2>
+    <p>Filters narrow the results without changing the scores:</p>
+    <ul>
+      <li><strong>Type</strong>: person, organization, vessel or aircraft.</li>
+      <li><strong>Program</strong>: the sanctions program the entry is listed under.</li>
+      <li>
+        <strong>Country</strong>: from addresses, nationality, citizenship and vessel flags. Some
+        entries list no country at all, so a country filter hides them.
+      </li>
+      <li><strong>Minimum score</strong>: 80 by default (see above).</li>
+    </ul>
+    <p>
+      The search and its filters are kept in the page address, so you can bookmark a search or come
+      back to it with the browser's back button.
+    </p>
+
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li>
+        Fuzzy matching can miss a listed name written very differently from your search, and can
+        suggest names that are not a match. Try variants, and do not treat an empty result as a
+        clearance.
+      </li>
+      <li>
+        The copy here is updated when the publisher releases a new version, usually within a day.
+        The date of the current copy is at the bottom of every page.
+      </li>
+      <li>
+        This is not an official source and not legal advice. <a href={url("about/")}>About this site</a>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .toc {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+
+  .toc-heading {
+    font-size: var(--text-base);
+    margin: 0 0 var(--space-2);
+  }
+
+  .toc ul {
+    margin: 0;
+  }
+
+  h2[id] {
+    scroll-margin-top: var(--space-4);
+  }
+</style>
