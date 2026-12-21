@@ -1,0 +1,91 @@
+    <!-- Weak alias: an A.K.A. flagged isLowQuality, a strong A.K.A. and an N.K.A. -->
+    <entity id="1006">
+      <generalInfo>
+        <identityId>9006</identityId>
+        <entityType refId="601">Entity</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9006" datePublished="2016-03-16">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="91350" id="9107">DPRK3</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9206">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities />
+      <names>
+        <name id="55001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="65001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFullName>NORTHWIND EXAMPLE BANK</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+        <name id="55002">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1400">A.K.A.</aliasType>
+          <isLowQuality>true</isLowQuality>
+          <translations>
+            <translation id="65002">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFullName>NEB</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+        <name id="55003">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1400">A.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="65003">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFullName>NORTHWIND BANK OF EXAMPLE</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+        <name id="55004">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1402">N.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="65004">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFullName>NWE BANK</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80006">
+          <country refId="11120">Korea, North</country>
+          <translations>
+            <translation id="81008">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82014">
+                  <type refId="1454">CITY</type>
+                  <value>Pyongyang</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+      <features>
+        <feature id="90501">
+          <type featureTypeId="13">SWIFT/BIC</type>
+          <versionId>501</versionId>
+          <value>NWEXKPPY</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+      </features>
+    </entity>
