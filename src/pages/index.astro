@@ -1,5 +1,7 @@
 ---
-// Placeholder home page. Phase 4 replaces the body with the search UI.
+// The search page (PLAN.md §7.1 "/"). The search state lives in the URL
+// fragment (#q=…&kind=…), never the query string: see src/search/ui/state.ts.
+import SearchApp from "../components/SearchApp.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { formatCount, formatDate } from "../lib/format.ts";
 import { getDatasets } from "../lib/site-data.ts";
@@ -25,26 +27,36 @@ const datasets = await getDatasets();
     </p>
   </div>
 
-  <div class="callout">
-    <p>The search box is being built. Until it arrives, the lists are available as downloads.</p>
+  <SearchApp />
+
+  {/* Hidden by the search page script while a search is shown. */}
+  <div id="search-intro" class="intro">
+    <h2>Lists included</h2>
+    <ul>
+      {
+        datasets.map((d) => (
+          <li>
+            <a href={url(`data/${d.id}/`)}>{d.title}</a>: {formatCount(d.meta.entityCount)} entries, data
+            as of <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>.
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2>How it works</h2>
+    <ul class="prose">
+      <li>Matching is fuzzy: typos, word order and spelling variants still find the name, with a score from 0 to 100. <a href={url("help/")}>How to search</a></li>
+      <li>Searches run on your device. They are kept only in the page address, after the <code>#</code>, which browsers never send to a server, so bookmarked and shared searches stay private too. <a href={url("privacy/")}>Privacy</a></li>
+      <li>The data comes from the official publishers and is checked for updates {site.refreshSchedule}. <a href={url("data/")}>Data &amp; downloads</a></li>
+      <li>This is not an official source. Always verify a match with the publisher. <a href={url("about/")}>About</a></li>
+    </ul>
   </div>
-
-  <h2>Lists included</h2>
-  <ul>
-    {
-      datasets.map((d) => (
-        <li>
-          <a href={url(`data/${d.id}/`)}>{d.title}</a>: {formatCount(d.meta.entityCount)} entries, data
-          as of <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>.
-        </li>
-      ))
-    }
-  </ul>
-
-  <h2>How it works</h2>
-  <ul class="prose">
-    <li>Matching is fuzzy: typos, word order and spelling variants still find the name, with a score from 0 to 100. <a href={url("help/")}>How to search</a></li>
-    <li>The data comes from the official publishers and is checked for updates {site.refreshSchedule}. <a href={url("data/")}>Data &amp; downloads</a></li>
-    <li>This is not an official source. Always verify a match with the publisher. <a href={url("about/")}>About</a></li>
-  </ul>
 </BaseLayout>
+
+<style>
+  @media print {
+    .lead {
+      display: none;
+    }
+  }
+</style>
