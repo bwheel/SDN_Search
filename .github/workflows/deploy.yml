@@ -1,0 +1,132 @@
+name: Deploy
+
+# Builds the full site from the code on this ref and a snapshot from the `data`
+# branch, smoke-tests it, and deploys it to GitHub Pages (PLAN.md §4, §9).
+#
+# - push to master: a code change goes live with the current data.
+# - workflow_call: refresh.yml, after it committed new data (passes the commit).
+# - workflow_dispatch: by hand. Off master it is a dry run: build, smoke test
+#   and artifact, but no deploy (the github-pages environment also only
+#   accepts master).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      data-ref:
+        description: Branch or commit of the data branch to build from
+        type: string
+        default: data
+  workflow_call:
+    inputs:
+      data-ref:
+        description: Branch or commit of the data branch to build from
+        type: string
+        default: data
+
+permissions: {}
+
+# Every workflow that deploys to Pages shares this group; a deploy in progress
+# is never cancelled.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and smoke-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # The snapshot for data:export, index:build, the build and the smoke test.
+      SSS_DATA_DIR: ${{ github.workspace }}/data/live
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the data branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.data-ref || 'data' }}
+          path: data/live
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Snapshot
+        working-directory: data/live
+        run: |
+          {
+            echo "### Snapshot"
+            echo
+            echo "\`data\` at $(git rev-parse --short HEAD): $(git log -1 --format=%s)"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          git log -1 --format='%H %s'
+
+      # Downloads and the search index from the same snapshot as the pages:
+      # the build stops if either was made from another one (§16.4.3, §17.5.3).
+      - name: Downloads
+        run: pnpm data:export --data-dir data/live
+      - name: Search index
+        run: pnpm index:build --data-dir data/live
+      - name: Build
+        run: |
+          start=$(date +%s%3N)
+          # GNU time records peak memory for the site report, where installed.
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -v -o build-time.txt pnpm build
+          else
+            pnpm build
+          fi
+          echo "BUILD_MS=$(( $(date +%s%3N) - start ))" >> "$GITHUB_ENV"
+      # Size against the 1 GB Pages limit, per list (§18.5.1); fails above it.
+      - name: Site size
+        run: node pipeline/ci/site-report.ts --dist dist --build-ms "$BUILD_MS" --time-log build-time.txt
+
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Smoke test
+        run: pnpm test:smoke
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-results
+          path: test-results/
+          retention-days: 7
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+      - name: Dry run
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::notice::Dry run on ${GITHUB_REF_NAME}: built and smoke-tested, not deployed (only master deploys)."
+          echo "**Dry run** on \`${GITHUB_REF_NAME}\`: not deployed; only \`master\` deploys." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
