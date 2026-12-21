@@ -626,3 +626,190 @@ None of these changes a decision in §2.
 1. **CSV encoding (Phase 5, Data page).** The CSVs are UTF-8 without a byte-order mark, with CRLF line endings. Excel may garble non-Latin text unless the file is imported as UTF-8. Either say so on the Data page, or add a BOM (which in turn trips up some scripts).
 2. **Phase 6 output.** `pnpm data:refresh` prints a JSON summary on stdout with `status` (`unchanged`, `same-content`, `baseline`, `updated`), the diff counts and a ready-made `commitMessage` (`ofac-sdn: data as of … (+N −N ~N)`). `refresh.yml` can use these directly. Validation and sanity failures exit non-zero with the failing entities or checks in the report.
 3. **Phase 2 index input.** The index builder should read entities from the snapshot (`readEntities()` in `pipeline/snapshot.ts`), not from the spike's ndjson. Name translations carry `script`, so non-Latin names can be found without re-detecting the script.
+
+## 15. Phase 2 results (measured 2026-12-20)
+
+**The search engine is built as §6 describes, and the default threshold of 80 is confirmed.** No decision in §2 changes. The differences from the §6 sketch are listed in §15.6.
+
+### 15.1 What was built
+
+| Piece | Where |
+|---|---|
+| Text normalization, punctuation variants, transliteration (build and browser) | `src/lib/normalize.ts` |
+| Scorer: word similarity, token-set name score, text score, field caps, labels, highlighting | `src/lib/score.ts` |
+| Index file formats and MiniSearch options | `src/search/format.ts` |
+| Index builder: tiers, content-hashed files, manifest; `pnpm index:build` | `pipeline/build-index.ts` |
+| Search engine: retrieval, rescoring, ID lookup, match explanation (runs in the worker and in Node) | `src/search/engine.ts` |
+| Worker, client, loading and the message protocol | `src/search/{worker,client,load,protocol}.ts` |
+| Golden set (139 queries), Vitest gate, `pnpm golden` tuning report | `tests/golden/` |
+| Browser benchmark, `pnpm bench:search` | `tests/bench/` |
+| 60 new unit tests (normalization, scoring, builder, engine on the fixture) | `tests/unit/` |
+
+`spike/normalize.ts`, `spike/build-index.ts` and `spike/bench/` were rewritten, not promoted. `spike/` is still there.
+
+**How a search runs:**
+
+1. The query goes through `normalizeText()`. If it has non-Latin letters, it also gets an ASCII transliteration.
+2. **Retrieval:** MiniSearch finds candidate names. Every word may be 1 edit off (4–5 letters) or 2 (6 or more, so a swap like `rosnfet` gets through). Only the last word, which may still be being typed, also matches as a prefix. Transliterated words match whole, or with 1 edit when long.
+3. **Rescoring:** the top 300 candidates per field are scored 0–100, keeping the best match per entity (§15.3).
+4. **Tier 2**, once loaded: exact identifier lookup (score 100) and address and remarks matches.
+5. Results are sorted by score, then field priority, then name, and cut at `minScore`. Each result explains its match: field, text as the source writes it, highlight ranges, alias type, weak flag, and whether it went through transliteration.
+
+`pnpm index:build` writes to `data/index/`. CI now runs it on the fixture after `pnpm data:fixture`.
+
+### 15.2 Index sizes (live data, `dataAsOf` 2026-12-18)
+
+| File | Tier | Contents | Raw | gzip -6 |
+|---|---|---|---|---|
+| `summary.<hash>.json` | 1 | 19,635 entity rows, 49,925 name rows (display name, alias type, weak flag, transliteration), 6,060 word frequencies | 3.84 MB | 1.04 MB |
+| `names.<hash>.json` | 1 | MiniSearch over the names: 58,366 terms, including transliterations of 4,719 non-Latin names, punctuation variants and joined particles | 4.80 MB | 1.29 MB |
+| **Tier 1 total** | | | **8.64 MB** | **2.33 MB** |
+| `ids.<hash>.json` | 2 | 28,086 identifier keys (IMO numbers also by bare digits), with type and number | 1.15 MB | 0.38 MB |
+| `places.<hash>.json` | 2 | 22,566 address and remarks rows with their text, and a MiniSearch index | 4.12 MB | 1.16 MB |
+| **Tier 2 total** | | | **5.27 MB** | **1.54 MB** |
+| `translit-alphabetic.<hash>.json` | on demand | Transliteration tables: Latin extensions, Greek, Cyrillic, Armenian, Hebrew, Arabic, Georgian | 0.02 MB | 5 KB |
+| `translit-cjk.<hash>.json` | on demand | Transliteration tables: Han, Hangul, kana | 0.22 MB | 73 KB |
+| Worker bundle (Vite) | | MiniSearch, engine, normalization, scoring | 31 KB | 11 KB |
+
+Tier 1 is **2.33 MB gzipped**, inside the ~3 MB budget. That is 0.24 MB more than the spike, from three additions:
+
+- joined particles (`al qaida` → `alqaida`); joining every pair of adjacent words instead would have cost 0.53 MB (2.86 MB in all);
+- stored transliterations;
+- the word-frequency table.
+
+Tier 2 grew from 0.99 to 1.54 MB because it now carries the address and remarks text for the match explanation. Alias display names stay in tier 1; there was no need to move them.
+
+**Build:** `pnpm index:build` takes 2.3 s for the live data (2.5 s wall clock) (read 0.17 s, build 1.6 s, write 0.56 s), with peak RSS about 490 MB.
+
+### 15.3 Scoring
+
+**Word similarity** (0–1) is computed per pair of words:
+
+- the mean of Jaro-Winkler and an edit-distance ratio (Levenshtein with adjacent swaps);
+- below 0.6, the words count as unrelated;
+- **consonant skeletons:** two words count as 0.92 alike if they differ only in vowels and look-alike consonants, for transliteration variants. `hizballah` and `hezbolah` → `h*zb*l*h`; `mohammed` and `muhammad` → `m*h*m*d`. Vowel positions are kept, so `bashar` (`b*sh*r`) and `bushra` (`b*shr*`) stay apart;
+- **prefix credit** for the last word of a Latin query only (`vlad` → `vladimir`).
+
+**Name similarity:**
+
+- **Token-set score:** for each query word, its best match in the name; for each name word, its best match in the query. Each side is IDF-weighted, with similarities raised to the power 1.5 so a half-right word counts for much less than half. The query side counts 80 %, the name side 20 %.
+- **Jaro-Winkler lift:** whole-string Jaro-Winkler can lift the token score by 10 % of the gap. More let same-order near-copies through: `GUGNIN, Vladimir Vladimirovich` for Putin's full name.
+- **No-spaces comparison:** used when the word counts differ (`alqaida` / `al qaida`).
+- **Informativeness:** queries made only of common or short words (`a`, `al`, `co ltd`, `mohammed`) are scaled down to as little as 60 %, so they cannot reach "strong" on their own.
+
+**Fields and penalties:**
+
+- Maximum score per field: name 100, exact identifier 100, address 90, remarks 85. With equal text, the name match ranks first.
+- A weak alias loses 10 points; a match through transliteration loses 3.
+- Labels: **Strong** ≥ 90, **Possible** 75–89, **Weak** < 75.
+
+The weights were tuned against the golden set itself (below), so they may be fitted to it. Add fresh queries when scoring changes.
+
+### 15.4 Golden set, recall and precision
+
+`tests/golden/queries.ts` holds 139 queries:
+
+- 127 positive queries with 128 expected (query, entity) pairs, in 11 categories: exact, word order, partial names, typos, Latin transliteration variants, native script (Cyrillic, Arabic, Chinese, Japanese, Korean, Georgian, Greek, Armenian), identifiers, punctuation, diacritics, vessels and aircraft, addresses;
+- 12 negative queries, which nothing on the list should match.
+
+Some queries have an `accept` list: entities that genuinely match too and do not count against precision. Examples: IRGC branches for `irgc`, Al-Qa'ida branches for `al-qaida`, Putin's relatives listed as PUTINA for `putin`.
+
+Precision is the share of all results at or above the threshold that are expected or accepted.
+
+| Threshold | Recall | Precision | Top-1 | Negatives with a hit |
+|---|---|---|---|---|
+| 70 | 99.2 % | 55.2 % | 97.6 % | 1/12 |
+| 75 | 99.2 % | 83.6 % | 97.6 % | 0/12 |
+| **80** | **99.2 %** (127/128) | **95.5 %** (127/133) | **97.6 %** | **0/12** |
+| 85 | 93.0 % | 97.5 % | 92.9 % | 0/12 |
+| 90 | 86.7 % | 100 % | 86.6 % | 0/12 |
+
+**Default threshold: 80, confirmed.** 85 loses one in fifteen expected matches; 75 lets in 4× as many false positives.
+
+What it still gets wrong:
+
+- **The only miss:** `김정은` (Hangul) for `KIM, Jong Un`, whose names are all in Latin script. Transliteration gives Revised Romanization (`gim jeong eun`), and the list uses McCune-Reischauer.
+- **All 6 false positives are short Korean names,** e.g. `KIM, Jung Jong` for `KIM, Jong Un`. One-syllable words make near-misses look close.
+
+The gate (`tests/golden/golden.test.ts`) requires recall ≥ 97 %, precision ≥ 90 % and no negative hits at the default threshold. An expected entity that has since left the list is skipped with a warning, not failed. The gate runs in `pnpm test` whenever a real snapshot is present, and skips on the fixture.
+
+### 15.5 Measured performance (Chromium 161, Ryzen 5 5600X, `pnpm bench:search`, 3 runs, medians)
+
+The index is served gzip-encoded, as GitHub Pages serves it. Each profile runs all 139 golden queries plus 5 broad ones (`a`, `al`, `kim`, `mohammed`, `co ltd`): one warm-up, then 5 timed runs (3 on mobile). Query times include tier 2 (identifiers, addresses, remarks).
+
+| Profile | Names searchable | Everything loaded | Tier 1: download / load | Query median | p95 | Worst |
+|---|---|---|---|---|---|---|
+| **Desktop, in the worker** (the real path) | **0.38 s** (first result 0.40 s) | 0.56 s | 92 ms / 246 ms | **2.8 ms** | **10.2 ms** | 27 ms |
+| Desktop, main thread | 0.35 s | (not measured) | 113 ms / 239 ms | 2.8 ms | 10.3 ms | 34 ms |
+| **Mobile proxy, main thread** (Slow 4G: 1.6 Mbps, 150 ms RTT; 4× CPU) | **13.0 s** | ≈ 21.3 s (13.0 + 8.3) | 12.0 s / 0.89 s | **11.3 ms** | **42 ms** | 108 ms |
+
+Notes on the table:
+
+- **Tier 2** loads in 110 ms on a desktop and 0.30 s on the mobile proxy. Its download takes 8.0 s on Slow 4G, after tier 1.
+- **First query on mobile** after tier 1 is ready: 52 ms.
+- **The slowest queries** are long multi-word names with many common words: the Chinese company name `丹东至诚金属材料有限公司` (25 ms desktop, 107 ms mobile), its English form, and `D.E.S. Defense Engineering Solutions`.
+
+**Against Phase 0 (§13.3–13.4):** the spike ran a simpler Jaro-Winkler / token-sort pass over 22 queries; Phase 2 runs the full scorer, tier 2 included, over 144. The real engine costs about 1 ms more per median query on a desktop. Mobile tier 1 takes 1.5 s longer, because tier 1 is 0.24 MB bigger.
+
+| | Phase 0 spike | Phase 2 |
+|---|---|---|
+| Desktop names ready (worker) | 0.28 s | 0.38 s |
+| Desktop query median / p95 | 1.9 / 8.4 ms | 2.8 / 10.2 ms |
+| Mobile names ready | 11.5 s | 13.0 s |
+| Mobile query median / p95 / worst | 7.9 / 31 / 84 ms | 11.3 / 42 / 108 ms |
+
+Rescoring was made fast enough in three ways:
+
+- a two-level word-pair cache;
+- one similarity matrix per candidate;
+- a cheap shared-letter bound that skips Jaro-Winkler and the edit distance for unrelated words.
+
+Together, with the 300-candidate cap, they took the Node p95 over the golden queries from about 130 ms to 21 ms.
+
+### 15.6 Decisions and differences from §6
+
+None of these changes a decision in §2.
+
+1. **Diacritic stripping is limited by script (§13.6.3).** Combining marks are stripped only after letters in Latin, Greek, Cyrillic, Armenian, Hebrew, Arabic, Syriac, Thaana, Georgian or Common script. Japanese dakuten (が ≠ か) and Indic vowel signs are kept. The data has no kana today (its 15 Japanese names are all kanji), so this costs nothing now and is correct for later datasets.
+2. **Other folds:**
+   - Greek final sigma (ς → σ: the list writes `Χριστοδουλοσ`);
+   - Arabic/Persian letter variants (ى ی → ي, ک → ك, ة → ه, alef wasla, tatweel);
+   - Arabic-Indic digits;
+   - Latin letters that do not decompose (ß ø ł đ ı …);
+   - bidi controls and zero-width characters are removed (the Hebrew names carry U+202B/U+202C);
+   - apostrophes are dropped, not spaced (`O'Brien` → `obrien`); the index also holds the split and joined forms.
+3. **Browser transliteration (§13.6.4): yes, but not the `any-ascii` package.** The build exports `any-ascii`'s tables in two groups, and the worker fetches a group only when a query needs it: 5 KB gzipped for alphabetic scripts, 73 KB for CJK. Latin queries never load either. The whole package would add 219 KB gzipped to every visit. Han, Hangul and kana are transliterated syllable by syllable (`习近平` → `xi jin ping`).
+4. **Scripts:** the builder uses each name's ISO 15924 `script` to decide what to transliterate. A transliteration is stored only when it differs from the entity's Latin names.
+5. **Identifier lookup:**
+   - keys are `normalizeIdentifier()`; IMO numbers are also keyed by their 7 digits;
+   - the query is tried whole, and so is each word with a digit in it (`passport A1234567`);
+   - keys shorter than 4 characters are not looked up, so `al` can never hit an ID `AL`. That leaves 155 identifiers, mostly 3-digit aircraft construction numbers, findable only by name.
+6. **File layout:** §8 lists `search/{worker.ts, client.ts}`. The engine and loading code live beside them (`engine.ts`, `format.ts`, `load.ts`, `protocol.ts`) so Node tests run the same code as the worker.
+7. **Index files are content-hashed** (`names.<hash>.json`), and a `manifest.json` names them, so a page never mixes tiers from two deploys.
+8. **New scripts:** `pnpm index:build`, `pnpm golden` (tuning report) and `pnpm bench:search`. Vite is now an explicit dev dependency, the same version Astro and Vitest already use.
+9. **Golden tests in CI are deferred to Phase 6** (your decision). CI has only the fixture, where they skip. Phase 6's CI job should check out the `data` branch and run `pnpm test` with `SSS_GOLDEN_DATA_DIR` pointing at it.
+
+### 15.7 Findings for later phases
+
+1. **Phase 4: serving the index.**
+   - The site build must run `pnpm index:build --out <somewhere served>`, e.g. `dist/search/`, or copy `data/index/` there.
+   - The page should embed `manifest.json` at build time and pass it to `new SearchClient({ manifestUrl, manifest })`, which saves a request.
+   - Vite bundles the worker from `new URL("./worker.ts", import.meta.url)` in `client.ts`; the bench confirms it.
+2. **Phase 4: client behaviour the UI must handle.**
+   - `SearchClient.status` reports `names` and `details` as `loading` / `ready` / `error`, for the "searching names; addresses & remarks loading…" message.
+   - When `details` becomes ready, re-run the current query.
+   - A search overtaken by a newer one rejects with `SupersededError`; ignore it.
+   - Each response carries:
+     - `total`;
+     - `capped`: when true, more than 300 candidates matched, so `total` is a lower bound; say "showing the best matches; refine your search";
+     - `searched`: which fields were covered;
+     - `missingTranslit`: a transliteration table failed to load.
+3. **Phase 4: slow mobile networks.** On Slow 4G the first search waits about 13 s, almost all of it downloading 2.33 MB. The loading state matters.
+   - If that is too slow, the next saving is the per-name display table in `summary.json`. Phase 2 kept it in tier 1.
+4. **Known limits:**
+   - Korean: Revised Romanization vs McCune-Reischauer, and short syllables;
+   - Arabic transliteration is consonants only (`any-ascii` reads بشار as `bshr`);
+   - kanji are read as Chinese pinyin.
+
+   The UI's help page (Phase 3) should say that native-script search works best when the list itself has the native-script name.
+5. **`spike/`** can be deleted once Phase 3 or 4 no longer needs it for reference.
