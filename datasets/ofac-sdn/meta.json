@@ -1,0 +1,18 @@
+{
+  "dataset": "ofac-sdn",
+  "dataAsOf": "2026-12-18",
+  "sourceUrl": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN_ENHANCED.XML",
+  "lastModified": "Fri, 18 Dec 2026 16:32:24 GMT",
+  "etag": "\"8cfe24c1bd7ab7638a298a513b5d3c33\"",
+  "sha256": "413b2729f04cad53a2df2849b7b4e71a410ac682f8f25a014d1085349f475a8d",
+  "bytes": 111283635,
+  "entityCount": 19635,
+  "kinds": {
+    "person": 7603,
+    "organization": 10133,
+    "vessel": 1556,
+    "aircraft": 343
+  },
+  "fetchedAt": "2026-12-21T17:34:21.920Z",
+  "lastChecked": "2026-12-21T17:34:27.615Z"
+}
