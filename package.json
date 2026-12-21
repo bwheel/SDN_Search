@@ -23,6 +23,9 @@
     "data:fixture": "node pipeline/fixture.ts",
     "data:refresh": "node pipeline/refresh.ts",
     "data:export": "node pipeline/exports.ts",
+    "index:build": "node pipeline/build-index.ts",
+    "golden": "node tests/golden/report.ts",
+    "bench:search": "node tests/bench/search-bench.ts",
     "spike:parse": "node spike/parse.ts",
     "spike:index": "node spike/build-index.ts",
     "spike:bench": "node spike/bench-worker.ts",
@@ -43,6 +46,7 @@
     "@types/node": "^26.6.12",
     "any-ascii": "^0.3.3",
     "typescript": "~6.0.3",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
