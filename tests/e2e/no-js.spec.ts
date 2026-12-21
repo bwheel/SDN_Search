@@ -30,6 +30,7 @@ test("nav links work without JavaScript", async ({ page }) => {
   await page.goto("./");
   const nav = page.getByRole("navigation", { name: "Main" });
   for (const [link, h1] of [
+    ["Changes", "Recent changes"],
     ["Data", "Data & downloads"],
     ["How to search", "How to search"],
     ["About", "About"],
