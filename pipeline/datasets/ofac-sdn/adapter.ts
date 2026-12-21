@@ -24,6 +24,7 @@ export const ofacSdn: DatasetAdapter = {
   },
   sourceUrl: SOURCE_URL,
 
+  officialRecordName: "OFAC Sanctions List Search",
   officialRecordUrl(sourceId) {
     return `https://sanctionssearch.ofac.treas.gov/Details.aspx?id=${encodeURIComponent(sourceId)}`;
   },

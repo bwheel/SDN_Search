@@ -29,7 +29,7 @@ for (const route of ROUTES) {
         "summary_large_image",
       );
       await expect(head.locator('link[rel="icon"]').first()).toHaveAttribute("href", /favicon/);
-      if (route.name === "404") {
+      if (route.noindex) {
         await expect(head.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
         await expect(head.locator('link[rel="canonical"]')).toHaveCount(0);
       } else {

@@ -1,4 +1,4 @@
-// The search page against the fixture (9 fictional entities): search →
+// The search page against the fixture (69 fictional entities: 9 hand-made, 60 generated): search →
 // result, filters and the fragment URL, history, shared links, the old ?q=
 // addresses, the 404 form, CSV export, keyboard use, the live region, the
 // loading / empty / error states, and printing.
@@ -78,9 +78,38 @@ test.describe("searching", () => {
       "Score 90 Strong Matched former name (f.k.a.): OCEAN SAMPLE",
     );
 
-    // Entity pages arrive in Phase 5; the link already points there.
+    // The result opens the entry's own page.
     await first.getByRole("link").click();
     await expect(page).toHaveURL(/\/SDN_Search\/entity\/ofac-sdn\/1003\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("SEA EXAMPLE");
+    await expect(page.getByRole("cell", { name: "OCEAN SAMPLE" })).toBeVisible();
+    // Back returns to the same search.
+    await page.goBack();
+    await expect(page.locator("#results-heading")).toHaveText("2 results for “sample”");
+  });
+
+  test("results come 50 at a time; Show more adds the rest and moves focus to them", async ({
+    page,
+  }) => {
+    await open(page);
+    await search(page, "crestline fleet");
+    await expect(page.locator("#results-heading")).toHaveText("60 results for “crestline fleet”");
+    await expect(results(page)).toHaveCount(50);
+    const more = page.getByRole("button", { name: "Show more results (10 more)" });
+    await expect(more).toBeVisible();
+    await more.click();
+    await expect(results(page)).toHaveCount(60);
+    await expect(more).toBeHidden();
+    await expect(resultNames(page).nth(50)).toBeFocused();
+    await expect(resultNames(page).nth(50)).toHaveText("CRESTLINE FLEET 51 LIMITED");
+  });
+
+  test("the arrow keys reach Show more after the last shown result", async ({ page }) => {
+    await open(page);
+    await search(page, "crestline fleet");
+    await resultNames(page).nth(49).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("button", { name: /Show more results/ })).toBeFocused();
   });
 
   test("results appear while typing, without pressing Enter", async ({ page }) => {
@@ -332,7 +361,7 @@ test.describe("CSV export and printing", () => {
     );
     expect(lines).toHaveLength(7); // header, 5 rows, trailing empty line
     expect(lines[1]).toBe(
-      "1,87,Possible,SEA EXAMPLE,Vessel,IRAN,PA,2019-09-04,name,SEA EXAMPLE,name,ofac-sdn:1003,ofac-sdn,2026-12-04,https://bwheel.github.io/SDN_Search/entity/ofac-sdn/1003/",
+      "1,88,Possible,SEA EXAMPLE,Vessel,IRAN,PA,2019-09-04,name,SEA EXAMPLE,name,ofac-sdn:1003,ofac-sdn,2026-12-04,https://bwheel.github.io/SDN_Search/entity/ofac-sdn/1003/",
     );
     const names = await resultNames(page).allTextContents();
     expect(lines.slice(1, 6).map((l) => l.split(",")[0])).toEqual(["1", "2", "3", "4", "5"]);
@@ -482,7 +511,7 @@ test.describe("loading and errors", () => {
     await expect(resultNames(page)).toHaveText(["SAMPLE, Johnathan Quincy"]);
     await expect(page.locator("#results-note")).toBeHidden();
     await expect(page.locator("#search-status-text")).toHaveText(
-      "Searching names, ID numbers, addresses and remarks of 9 entries.",
+      "Searching names, ID numbers, addresses and remarks of 69 entries.",
     );
   });
 

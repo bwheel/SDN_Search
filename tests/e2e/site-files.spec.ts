@@ -34,15 +34,31 @@ test("robots.txt allows crawling and names the sitemap", async ({ request }) => 
   expect(text).toContain(`Sitemap: ${BASE}sitemap-index.xml`);
 });
 
-test("the sitemap lists the site pages and not the 404 page", async ({ request }) => {
+test("the sitemap lists site, change and live entity pages, not the 404 page or tombstones", async ({
+  request,
+}) => {
   const sitemaps = locs(await (await request.get("sitemap-index.xml")).text());
-  expect(sitemaps.length).toBeGreaterThan(0);
-  const urls: string[] = [];
-  for (const loc of sitemaps) urls.push(...locs(await (await request.get(sitePath(loc))).text()));
-  for (const path of ["", "about/", "help/", "privacy/", "data/", "data/ofac-sdn/"]) {
-    expect(urls).toContain(BASE + path);
+  expect(sitemaps).toEqual([`${BASE}sitemap-entities-0.xml`, `${BASE}sitemap-pages-0.xml`]);
+  const pages = locs(await (await request.get("sitemap-pages-0.xml")).text());
+  for (const path of [
+    "",
+    "about/",
+    "help/",
+    "privacy/",
+    "data/",
+    "data/ofac-sdn/",
+    "changes/",
+    "changes/2026-12-04/",
+  ]) {
+    expect(pages).toContain(BASE + path);
   }
-  expect(urls.filter((u) => u.includes("404"))).toEqual([]);
+  expect(pages.filter((u) => u.includes("/entity/"))).toEqual([]);
+  const entities = locs(await (await request.get("sitemap-entities-0.xml")).text());
+  // 69 live entries; the tombstone (1010) is noindex and left out.
+  expect(entities).toHaveLength(69);
+  expect(entities).toContain(`${BASE}entity/ofac-sdn/1001/`);
+  expect(entities).not.toContain(`${BASE}entity/ofac-sdn/1010/`);
+  expect([...pages, ...entities].filter((u) => u.includes("404"))).toEqual([]);
 });
 
 test("the web manifest and icons are served", async ({ request }) => {

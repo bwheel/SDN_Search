@@ -1,0 +1,35 @@
+---
+// Facts grouped by type, as label / value pairs. A type with several values
+// (e.g. two birth dates) lists them all.
+import type { FactGroup } from "../../lib/entity-view.ts";
+import Fact from "./Fact.astro";
+
+interface Props {
+  groups: FactGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<dl class="facts">
+  {
+    groups.map((g) => (
+      <>
+        <dt>{g.type}</dt>
+        <dd>
+          {g.facts.length === 1 ? (
+            <Fact fact={g.facts[0]!} />
+          ) : (
+            <ul class="entity-values">
+              {g.facts.map((f) => (
+                <li>
+                  <Fact fact={f} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </dd>
+      </>
+    ))
+  }
+</dl>

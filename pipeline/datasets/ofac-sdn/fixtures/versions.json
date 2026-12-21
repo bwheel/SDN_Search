@@ -1,5 +1,5 @@
 {
-  "$comment": "pnpm data:fixture builds the snapshot by refreshing from each version in turn. Version 2 adds 1009, removes 1010 (tombstone) and modifies 1001.",
+  "$comment": "pnpm data:fixture builds the snapshot by refreshing from each version in turn. Version 2 adds 1009, removes 1010 (tombstone) and modifies 1001. \"repeat\" adds numbered copies of a fragment (ids firstId, firstId + 1 …) to a version; both versions have the same 60 copies of fleet.xml, so they never appear in the change log.",
   "versions": [
     {
       "dataAsOf": "2026-11-27",
@@ -13,6 +13,13 @@
         "date-ranges",
         "missing-fields",
         "delisted"
+      ],
+      "repeat": [
+        {
+          "fragment": "fleet",
+          "count": 60,
+          "firstId": 2001
+        }
       ]
     },
     {
@@ -27,6 +34,13 @@
         "date-ranges",
         "missing-fields",
         "added"
+      ],
+      "repeat": [
+        {
+          "fragment": "fleet",
+          "count": 60,
+          "firstId": 2001
+        }
       ]
     }
   ]

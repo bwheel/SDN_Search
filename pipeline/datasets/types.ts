@@ -57,6 +57,8 @@ export interface DatasetAdapter {
   sourceUrl: string;
   /** Link to the publisher's own page for one entity. */
   officialRecordUrl(sourceId: string): string;
+  /** What the site behind officialRecordUrl is called; defaults to the publisher's name. */
+  officialRecordName?: string;
   /** Cheap check (HEAD / conditional GET) for a newer source than `prev`. */
   checkForUpdate(prev: SourceMeta | null): Promise<UpdateCheck>;
   /** Stream the source to a file in `dir`. */

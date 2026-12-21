@@ -139,27 +139,6 @@ const base = url(`data/${d.id}/`);
 </BaseLayout>
 
 <style>
-  .breadcrumb {
-    margin-bottom: var(--space-2);
-    font-size: var(--text-sm);
-  }
-
-  .facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: var(--space-2) var(--space-5);
-    max-width: var(--measure);
-  }
-
-  .facts dt {
-    font-weight: var(--weight-semibold);
-  }
-
-  .facts dd {
-    margin: 0;
-    min-width: 0;
-  }
-
   .hash {
     overflow-wrap: anywhere;
   }
@@ -176,16 +155,5 @@ const base = url(`data/${d.id}/`);
 
   .fields th {
     white-space: nowrap;
-  }
-
-  @media (max-width: 30rem) {
-    .facts {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-
-    .facts dd {
-      margin-bottom: var(--space-3);
-    }
   }
 </style>

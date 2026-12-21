@@ -3,6 +3,9 @@
 // the page links and inline <style>/<script> blocks. Images, icons and the
 // search index are not counted.
 //
+// Entity pages (one per entry, ~20k with live data) are summarized: count,
+// median, 95th percentile and largest by gzipped total, plus the total bytes.
+//
 // Run after `pnpm build`: pnpm bench:pages [--dist dist] [--json]
 
 import { readdir, readFile } from "node:fs/promises";
@@ -39,7 +42,15 @@ async function htmlFiles(dir: string): Promise<string[]> {
 
 const asset = (href: string) => readFile(join(dist, href.replace(BASE, "")), "utf8");
 
-const rows = [];
+interface Row {
+  page: string;
+  html: Size;
+  css: Size;
+  js: Size;
+  total: Size;
+}
+
+const rows: Row[] = [];
 for (const file of await htmlFiles(dist)) {
   const html = await readFile(file, "utf8");
   let css = ZERO;
@@ -70,20 +81,53 @@ for (const file of await htmlFiles(dist)) {
   });
 }
 
+const isEntity = (page: string) => page.startsWith("/entity/");
+const sitePages = rows.filter((r) => !isEntity(r.page));
+const entityPages = rows
+  .filter((r) => isEntity(r.page))
+  .sort((a, b) => a.total.gzip - b.total.gzip);
+const at = (q: number) =>
+  entityPages[Math.min(entityPages.length - 1, Math.floor(q * entityPages.length))];
+const entitySummary =
+  entityPages.length === 0
+    ? []
+    : [
+        { label: "entity median", row: at(0.5) },
+        { label: "entity p95", row: at(0.95) },
+        { label: "entity largest", row: entityPages[entityPages.length - 1] },
+      ];
+const entityTotal = entityPages.reduce((sum, r) => add(sum, r.html), ZERO);
+
 if (values.json) {
-  console.log(JSON.stringify(rows, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        pages: sitePages,
+        entities: { count: entityPages.length, html: entityTotal, summary: entitySummary },
+      },
+      null,
+      2,
+    ),
+  );
 } else {
   const kb = (n: number) => (n / 1024).toFixed(1).padStart(6);
   const cell = (s: Size) => `${kb(s.raw)} / ${kb(s.gzip)}`;
   console.log(
     "KiB, raw / gzip. HTML includes inline <style>/<script>; CSS and JS count inline and linked code; total = HTML + linked files.",
   );
-  console.log(
-    `${"page".padEnd(18)} ${"HTML".padStart(15)} ${"CSS".padStart(15)} ${"JS".padStart(15)} ${"total".padStart(15)}`,
-  );
-  for (const r of rows) {
+  const line = (label: string, r: Row) =>
     console.log(
-      `${r.page.padEnd(18)} ${cell(r.html)} ${cell(r.css)} ${cell(r.js)} ${cell(r.total)}`,
+      `${label.padEnd(24)} ${cell(r.html)} ${cell(r.css)} ${cell(r.js)} ${cell(r.total)}`,
+    );
+  console.log(
+    `${"page".padEnd(24)} ${"HTML".padStart(15)} ${"CSS".padStart(15)} ${"JS".padStart(15)} ${"total".padStart(15)}`,
+  );
+  for (const r of sitePages) line(r.page, r);
+  for (const { label, row } of entitySummary)
+    if (row) line(`${label} (${row.page.split("/").slice(-2, -1)})`, row);
+  if (entityPages.length > 0) {
+    console.log(
+      `${entityPages.length} entity pages, HTML ${(entityTotal.raw / 2 ** 20).toFixed(1)} MiB raw / ${(entityTotal.gzip / 2 ** 20).toFixed(1)} MiB gzip in all`,
     );
   }
 }
