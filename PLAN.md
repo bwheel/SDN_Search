@@ -369,3 +369,133 @@ The live site stays on its September 2025 data until Phase 7. Optionally, a quic
 | Delisted people staying in search engines | Tombstones carry no details, are `noindex`, and are excluded from the sitemap |
 | Next dataset (UN, UK, EU, OFAC Consolidated …) | Out of scope for v1; CONTRIBUTING documents the adapter process. Each source's license or terms is checked before it is added. |
 | Custom domain / repo rename to match the new name | Deferred; possible later without code changes (base path is configurable) |
+
+## 13. Phase 0 results (measured 2026-12-20)
+
+**Decision gate: pass on both counts. No fallback needed.**
+
+- **Index budget:** tier 1 is **2.09 MB gzipped**, against the ~3 MB budget.
+- **Build time:** the ~20k-page Astro build takes **about 8.5 s** with about 610 MB peak memory, against the ~10-minute limit.
+
+The tiered design in §6 stands as written.
+
+**Setup:**
+
+- **Data:** `SDN_ENHANCED.XML`, 111,283,635 bytes, `dataAsOf` 2026-12-18.
+- **Machine:** AMD Ryzen 5 5600X running Node 26.15.1, Astro 7.5.2, MiniSearch 7.2.0, and headless Chromium 161 (Playwright 1.66.1).
+- **Runner approximation:** builds were pinned to 4 cores with `taskset` to approximate a GitHub-hosted runner (4 vCPU, 16 GB).
+- **Code:** the spike code is in `spike/` (see `spike/README.md` to reproduce it). Its inputs and outputs are in the gitignored `data/` folder.
+
+### 13.1 Source data: corrected counts
+
+Parsing with saxes takes 1.2 s, with a peak of 116 MB.
+
+Entities (19,635), addresses, identity documents, features and relationships match §3 exactly. Two name counts in §3 were too high:
+
+| What | §3 said | Actual | Why §3 was off |
+|---|---|---|---|
+| Names | 67,540 | **44,347** | Included the 23,193 `<name>` elements inside `<identityDocument>` |
+| Name translations | 73,707 | **50,412** | Included 23,295 address translations |
+
+Of the name translations, 5,856 are in a non-Latin script.
+
+For Phase 1: the parser must track the element path, because `<name>` also appears inside `<identityDocument>`.
+
+### 13.2 Tier-1 index size
+
+| File | Contents | Raw | gzip -6 | Brotli 11 |
+|---|---|---|---|---|
+| `names-index.json` | MiniSearch: 50,047 name docs, 45,020 terms; includes 5,855 ASCII transliterations (`any-ascii`) | 4.21 MB | 1.16 MB | 0.70 MB |
+| `summary.json` | 19,635 entity summaries (name, kind, programs, countries, listedOn) and a display-name table per name | 3.43 MB | 0.93 MB | 0.61 MB |
+| **Tier 1 total** | | **7.63 MB** | **2.09 MB** | 1.31 MB |
+| Tier 2 total | `ids.json` (exact ID lookup, 25,996 keys) and `places-index.json` (22,566 address and remarks docs) | 3.34 MB | 0.99 MB | 0.60 MB |
+
+Notes on the sizes:
+
+- gzip -9 is under 1 % smaller than -6, so GitHub Pages' compression level makes no difference.
+- Brotli would save a further 37 %, if it is ever served.
+
+### 13.3 Loading tier 1 in a Web Worker
+
+The index files are served gzip-encoded, as GitHub Pages serves them.
+
+| Profile | Download | Parse summary | `MiniSearch.loadJSON` | Ready to search |
+|---|---|---|---|---|
+| Desktop, in a worker, localhost | 72 ms | 13 ms | 194 ms | **0.28 s** |
+| Mobile proxy, main thread (Slow 4G: 1.6 Mbps, 150 ms RTT; 4× CPU slowdown) | 10.8 s | 49 ms | 716 ms | **11.5 s** |
+
+Tier 2, loaded afterwards in the background:
+
+- **Desktop:** 18 ms to download, 51 ms to load.
+- **Mobile proxy:** 5.1 s to download, 242 ms to load.
+
+Chromium's DevTools network and CPU throttling does not reach dedicated workers: the throttled worker runs matched the desktop numbers. The mobile row therefore runs the same code on the main thread as a proxy.
+
+Download is bound by the network. By arithmetic, 2.09 MB takes about:
+
+- 10.5 s on Slow 4G;
+- 1.7 s at 10 Mbps;
+- 0.35 s at 50 Mbps.
+
+### 13.4 Query latency
+
+**Method:**
+
+- **Query set:** 22 queries covering word order, typos, Cyrillic, punctuation, and very common prefixes such as `a`, `al` and `co ltd`.
+- **Repetitions:** each query ran 15 times after a warm-up.
+- **Retrieval:** MiniSearch prefix plus fuzzy matching (edit distance ≤ 2), combined with OR.
+- **Rescoring:** a Jaro-Winkler / token-sort pass over the top 300 candidates, grouped by entity.
+
+| Profile | Median | p95 | Worst | First query after load |
+|---|---|---|---|---|
+| Desktop, in a worker | 1.9 ms | 8.4 ms | 22 ms (`a`: 17,621 candidates) | 7.5 ms |
+| Mobile proxy (4× CPU), main thread | 7.9 ms | 31 ms | 84 ms | 28 ms |
+
+Retrieval found the right entity in each of these cases:
+
+- **Word order:** `putin vladimir`.
+- **Typos:** `vladmir puttin`.
+- **Native script:** `Путин`, `лукашенко`.
+- **Punctuation:** `al-qaida` and `o'brien` both ran without errors.
+
+The spike's rescorer is a stand-in, so its ranking says nothing about final quality. Ranking is Phase 2's job, against the golden set.
+
+### 13.5 Astro build of ~20k pages
+
+**Setup:**
+
+- **Pages:** one placeholder page per entity plus an index page.
+- **Each entity page:** uses a shared layout and renders every §7.2 section (names, documents, addresses, facts, related-entity links, remarks).
+- **Sitemap:** `@astrojs/sitemap` is enabled.
+
+| Run | Pages | Wall time | Peak RSS | Output |
+|---|---|---|---|---|
+| 4 cores, 7 runs | 19,636 | **8.5 s typical** (7.4–13.6 s) | **~610 MB** (564–615 MB) | 82 MB, 19,638 files |
+| All 12 cores | 19,636 | 8.2 s | 624 MB | 82 MB |
+| 4 cores, 5× data (to simulate more datasets) | 98,180 | 34 s | 894 MB | 412 MB |
+
+The rest of the pipeline is quick: parsing takes 1.2 s and building the index 0.5 s.
+
+Astro uses little more than one core (122–128 % CPU). Even if a runner core is 3× slower than this machine, the full build stays under a minute, about 70× inside the 10-minute line.
+
+The §12 build fallbacks (a bigger Node heap, a custom render loop, rendering in the pipeline) are not needed.
+
+On output size: 82 MB is far below Pages' 1 GB limit. 5× the data would be 412 MB, so the §12 advice to monitor size as datasets are added still applies.
+
+### 13.6 Findings for later phases
+
+None of these change a decision in §2.
+
+1. **Slow mobile networks.** On Slow 4G the first search waits about 11 s, so the §6 loading state ("searching names…" with progress) matters.
+   - If Phase 2 wants more headroom, the easiest saving is the per-name display table in `summary.json` (0.93 MB gzipped). For example, alias display names could move to tier 2.
+2. **Performance tests.** DevTools throttling does not apply inside workers, so any automated performance check must run on the main thread or on real devices.
+3. **Normalization.** Stripping every combining mark also strips Japanese dakuten (が becomes か). Phase 2 should limit diacritic stripping to the scripts where it is safe, or accept this.
+4. **Transliteration.** `any-ascii` (ISC) handles every script in the file at build time.
+   - Whether the browser needs it too, to match a native-script query against an entity listed only in Latin, is a Phase 2 call.
+   - That needs a size check before it goes into the browser.
+5. **Tooling notes from the scaffold:**
+   - **TypeScript is pinned to 6.x:** `@astrojs/check` does not support 7.x yet.
+   - **Temporary public folder:** Astro's `publicDir` points at `site-public/` until Phase 7 removes the legacy `public/` folder. In Phase 7, move its contents into `public/` and drop the option.
+   - **`astro preview` and Playwright:** Astro 7 runs `astro preview` in the background when it detects an AI agent, so the Playwright config passes `--ignore-lock`.
+   - **Biome and Markdown:** Biome 2.6 formats Markdown, so `*.md` is excluded to keep PLAN.md and README.md as written.
+6. **Not yet measured on a real GitHub runner.** That needs a push. A manual workflow that runs the spike build would confirm the runner estimate in about a minute.

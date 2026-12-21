@@ -1,0 +1,63 @@
+---
+// SPIKE: stand-in for the real layout (header, nav, footer, theme script).
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Super Sanctions Search</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "system";
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a href={base}>Super Sanctions Search</a>
+      <nav aria-label="Main">
+        <a href={base}>Search</a>
+        <a href={`${base}changes/`}>Changes</a>
+        <a href={`${base}data/`}>Data</a>
+        <a href={`${base}help/`}>How to search</a>
+        <a href={`${base}about/`}>About</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <p>Not affiliated with OFAC or the US Treasury. Not legal advice. Always verify on the official source.</p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  body {
+    max-width: 70rem;
+    margin: 0 auto;
+    font: 1rem/1.6 system-ui, sans-serif;
+  }
+  header,
+  footer {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .skip {
+    position: absolute;
+    left: -999px;
+  }
+  .skip:focus {
+    left: 1rem;
+  }
+</style>
