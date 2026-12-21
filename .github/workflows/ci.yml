@@ -30,7 +30,9 @@ jobs:
         run: pnpm typecheck
       - name: Unit tests
         run: pnpm test
-      # Phase 1 adds fixture data (pnpm data:fixture) before this step.
+      # The build uses the committed fixture, never live data (PLAN.md §9).
+      - name: Fixture data
+        run: pnpm data:fixture
       - name: Build
         run: pnpm build
       # Later phases add golden search tests and Playwright + axe (light & dark).
