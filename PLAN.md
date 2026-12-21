@@ -218,7 +218,7 @@ The raw 111 MB XML is **not** committed. Its sha256 and `Last-Modified` are reco
 | Route | Content |
 |---|---|
 | `/` | Search: a one-line description, the search box, filters, results, "Data as of …", short "how it works" notes |
-| `/?q=…&kind=…&program=…&country=…&min=…` | Same page; URL holds the full search state (bookmarkable, back button works) |
+| `/#q=…&kind=…&program=…&country=…&min=…` | Same page; the URL **fragment** holds the full search state (bookmarkable, back button works). A fragment is never sent to the server, so searches stay on the device even when a link is reloaded or shared (decision of 2026-12-21, §16.5.1; was `/?q=…`). Old `/?q=…` links are moved into the fragment on load. |
 | `/entity/ofac-sdn/<id>/` | Entity page (no JS needed). Tombstone if delisted. |
 | `/changes/` | Recent updates: date, +/−/~ counts per dataset |
 | `/changes/<date>/` | Details of one update, with links to entities and tombstones |
@@ -265,7 +265,7 @@ The raw 111 MB XML is **not** committed. Its sha256 and `Last-Modified` are reco
 
 ### 7.4 Analytics
 
-GoatCounter (free for non-commercial use; you create the account). It's configured to send **pathname only**: the query string is stripped, so `?q=` searches are never recorded. It loads after page load, and the site degrades cleanly if it's blocked.
+GoatCounter (free for non-commercial use; you create the account). It's configured to send **pathname only**: the query string is stripped. Searches live in the URL fragment (§7.1), which is never sent to any server, so they are never recorded. It loads after page load, and the site degrades cleanly if it's blocked.
 
 ## 8. Repo layout and tooling
 
@@ -959,6 +959,7 @@ None of these changes a decision in §2.
    - The Privacy page explains this caveat as things stand.
    - The alternative is a fragment, `/#q=…`. Browsers never send fragments to the server, so the promise would hold without exceptions. The cost: the 404 form and any `?q=` links would need to point at `#q=` instead.
    - **Your call; I have not changed it.**
+   - **Decided 2026-12-21: the fragment.** §7.1 is updated; Phase 4 applied it everywhere (§17.1).
 2. **robots.txt only works at a domain root.** Crawlers read `bwheel.github.io/robots.txt`, not `/SDN_Search/robots.txt`.
    - It is still built, for a future custom domain (§12).
    - At launch (Phase 7), submit `sitemap-index.xml` in Google Search Console and Bing Webmaster Tools. That needs your accounts.
@@ -975,3 +976,127 @@ None of these changes a decision in §2.
    - links to `blob/master/src/lib/schema.ts` and the repo work once `rewrite` is merged;
    - the favicon and icons move with the rest of `site-public/` into `public/`.
 7. **`spike/`** is still unused by the site and can go in Phase 4.
+
+## 17. Phase 4 results (measured 2026-12-21)
+
+**The search UI is built as §6 and §7 describe, with the search state in the URL fragment.** No decision in §2 changes. The differences from the plan are small and listed in §17.4.
+
+### 17.1 Searches in the fragment (decision of 2026-12-21)
+
+The search state is `/#q=…&kind=…&program=…&country=…&min=…`, not `/?q=…` (§7.1 is updated). Browsers never send a fragment to the server, so a search never leaves the device, even when its link is reloaded, bookmarked or shared.
+
+Applied everywhere:
+
+- **Search page:** reads and writes only the fragment. Defaults (`min=80`, empty filters) are left out, so a plain search is `#q=putin`.
+- **Old `?q=` addresses:** on load, `?q=` and the other search keys move into the fragment with `history.replaceState`; other query parameters stay. A search already in the fragment wins. The old request has of course already reached the server once; nothing new produces one.
+- **404 form:** a script sends it to `<base>#q=…`. The input has no `name`, so without JavaScript the form opens the search page (`/SDN_Search/?`) and sends no search.
+- **Privacy:** the `?q=` caveat is gone. It now says that searches, including bookmarked and shared ones, are never sent anywhere, and that CSV export and printing happen in the browser too. The analytics paragraph no longer mentions `?`.
+- **How to search:** the "kept in the page address" paragraph explains the `#`.
+- **Tests:** the Phase 3 test that expected `?q=` now expects `#q=`. New tests check that no request made by the page or its worker carries the search, with and without JavaScript (a mutation check, putting `name="q"` back, fails them).
+
+### 17.2 What was built
+
+| Piece | Where |
+|---|---|
+| Search page markup, styles and print rules | `src/components/SearchApp.astro`, `src/pages/index.astro` |
+| Page controller: state ↔ fragment ↔ history, search client and status, rendering, live region, keyboard, CSV, print | `src/search/ui/app.ts` |
+| Fragment state, defaults, old `?q=` migration (pure; also used by the 404 form) | `src/search/ui/state.ts` |
+| Result rendering with highlights (DOM, `textContent` only) | `src/search/ui/render.ts` |
+| Highlight pieces and snippets of long addresses / remarks | `src/search/ui/text.ts` |
+| Kind, score and match labels | `src/search/ui/labels.ts` |
+| CSV export of results | `src/search/ui/csv.ts` |
+| Engine filters (kind, program, country) and `unfilteredTotal` | `src/search/engine.ts` |
+| Tier-1 download progress, reported by the worker | `src/search/{load,worker,protocol}.ts` |
+| Build-time index access: manifest, files, filter options; fails on a missing or stale index | `src/lib/search-index.ts` |
+| Serves the index at `/search/` (copied on build, middleware in `astro dev`) | `src/integrations/search-index.ts` |
+| Real-page timing bench, `pnpm bench:page` | `tests/bench/search-page.ts` |
+| Playwright: 37 new tests per theme project, including axe on six states | `tests/e2e/search.spec.ts` |
+| Unit tests for state, migration, snippets, labels, CSV and engine filters; contrast pairs for highlights and result stripes | `tests/unit/search/`, `tests/unit/contrast.test.ts` |
+
+`spike/` is deleted (§15.7.5, §16.5.7), with its `spike:*` scripts.
+
+**The page, top to bottom:**
+
+- **Search box** (`role="search"`), results as you type (60 ms after the last key), Enter to search at once.
+- **Filters** in a `<details>` under the box: Type, Program, Country (only values that occur in the data, built from the index at build time) and Minimum score (0–100, default 80). The summary shows "(N active)"; "Reset filters" restores the defaults. A link with filters opens the panel.
+- **Status line:** while names load, "Loading the search index (2.3 MB): N%. On a slow connection the first search can take 15 seconds or more; yours will run as soon as names have loaded." with a `<progress>` bar. Then "Searching names; ID numbers, addresses & remarks loading…", then "Searching names, ID numbers, addresses and remarks of 19,635 entries."
+- **Results:** a heading "N results for “…”", notes (filters in force and how many match without them; `capped` → "showing the best matches; refine your search"; names only so far; a missing transliteration table), "Download results (CSV)" and "Print".
+- **Each result:** the name, linking to `/entity/<dataset>/<id>/` (404 until Phase 5); the score and its label in words ("90 Strong"), with a colored stripe as a second cue; type, programs, countries (four, then "and N more") and listing date; "Matched alias (a.k.a.): …" with the matching words in `<mark>`. Long addresses and remarks are cut to about 180 characters around the first match. The link's `aria-describedby` points at the score and the match, so a screen reader moving through links hears both.
+- **Empty state:** what was searched and why nothing showed ("Nothing scored 80 or more", or "N results match without these filters"), three tips, "Clear filters" and "Show weaker matches (minimum score 60)" when they would help, and "No result is not a clearance".
+- **Errors:** if tier 1 fails, an alert with the reason, "reload the page", and a link to the downloads. If tier 2 fails, name search keeps working and the status line says so.
+- **Without JavaScript:** the search UI is hidden (`.js-only`, new in `global.css`) and the existing `.no-js-only` notice points to the downloads.
+
+### 17.3 Measurements
+
+**Page weight** (`pnpm bench:pages`, live data, KiB, raw / gzip -6):
+
+| Page | HTML | CSS | JS | Total |
+|---|---|---|---|---|
+| `/` (search) | 31.5 / 7.3 | 14.5 / 3.7 | 17.2 / 7.2 | **61.0 / 16.9** |
+| `/help/` | 23.3 / 6.6 | 8.9 / 2.6 | 1.3 / 0.7 | **31.8 / 9.1** |
+| `/privacy/` | 9.5 / 3.4 | 8.5 / 2.4 | 1.3 / 0.7 | **18.0 / 5.8** |
+| `/404.html` | 8.9 / 2.9 | 8.9 / 2.7 | 1.5 / 0.9 | **17.6 / 5.6** |
+| Other pages | unchanged from §16.2 | | | |
+
+- **Home HTML** grew from 2.8 to 7.3 KiB gzipped: the 72 program and 194 country options and the embedded manifest (§15.7.1).
+- **Home JS:** the page script is 15.4 KB raw / 6.2 KB gzipped, plus a shared 0.6 KB chunk (`state.ts`, also used by the 404 page) that the report does not count. No zod, scorer or MiniSearch code reaches the page bundle.
+- **On top, fetched by the page:** the worker (31.7 KB / 11.0 KB gzipped), tier 1 (2.33 MB gzipped) and tier 2 (1.54 MB). The 404 page loads no index.
+- **Build:** about 0.9 s for 7 pages with live data (peak RSS ~490 MB). `dist/` is 52 MB: 14 MB of it the raw index (served gzipped), 23 MB `entities.json`.
+
+**Time to search on the real page** (`pnpm bench:page`, Chromium 161, Ryzen 5 5600X, live data, `#q=vladimir putin`, medians of 5 runs, ms from navigation start):
+
+| Profile | DOM ready | Names searchable | First result on screen | Everything loaded |
+|---|---|---|---|---|
+| **Desktop**, no throttling | 34 | **326** | **364** | 504 |
+| **Slow 4G at the server** (1.6 Mbps shared, 150 ms per response) + 4× CPU on the main thread | 610 | **12,898** | **12,923** | 20,857 |
+
+The second row throttles the network at the test server, so the worker's index downloads are slowed too; DevTools cannot do that (§13.3). Its CPU throttling reaches only the main thread.
+
+**The §15.5 main-thread proxy** (`pnpm bench:search --runs 3`, medians), for comparison with Phase 2:
+
+| Profile | Names searchable | First result | Tier 1 download / load | Query median / p95 / worst |
+|---|---|---|---|---|
+| Desktop, worker | 0.30 s | 0.34 s | 55 ms / 230 ms | 2.8 / 10.3 / 27 ms |
+| Mobile proxy, main thread (Slow 4G, 4× CPU) | **13.0 s** | +50 ms | 12.0 s / 0.87 s | 12.0 / 41.8 / 108 ms |
+
+The streamed, progress-reporting tier-1 read costs nothing measurable (load 230 ms against 246 ms in §15.5). The slow-network first search still waits about 13 s, almost all of it downloading 2.33 MB; the page now shows a percentage and says the wait can exceed 15 seconds (§15.7.3).
+
+**Accessibility** (axe-core, WCAG 2.0/2.1/2.2 A and AA plus best-practice, live data):
+
+| Theme | States | Violations | Needs review | Rules passed |
+|---|---|---|---|---|
+| System light | loading, names only, results, empty, filters open, error | **0** | 0 | 45–46 |
+| System dark | same six | **0** | 0 | 45–46 |
+| Saved dark under system light | same six | **0** | 0 | 45–46 |
+| Saved light under system dark | same six | **0** | 0 | 45–46 |
+
+The same six states run in Playwright on the fixture in CI, in both projects and with the opposite theme saved (24 axe tests per run). An early run flagged `<kbd>↓</kbd>` for review (axe cannot judge symbol-only text); the keys are now named in words.
+
+**Tests:** 289 unit tests pass (255 in Phase 3; the golden gate passes locally on live data and skips on the fixture). Playwright runs 170 tests (85 per theme project, 96 in Phase 3) in about 16 s. The whole CI sequence (`data:fixture` → `data:export` → `index:build` → `build` → `test:e2e`) also passes in a fresh clone of the branch.
+
+### 17.4 Differences from the plan, and choices within it
+
+None of these changes a decision in §2.
+
+1. **Filters run in the engine** (`SearchOptions.filter`), before the result limit, and never change a score. Responses also carry `unfilteredTotal`, for "N results match without the filters".
+2. **The index is served at `/search/`.** The build copies the manifest and the files it names from `data/index/` (or `$SSS_INDEX_DIR`); `astro dev` serves them from there. Like the downloads, the build **fails if the index is missing or was built from another snapshot**: the manifest now records each dataset's source `sha256` next to `dataAsOf`. `INDEX_FORMAT` is unchanged (the field is optional).
+3. **History:** the first change after a pause in typing adds a history entry, and the rest of that burst replaces it, so Back steps through searches, not letters. A burst ends with Enter, leaving the box, a filter change or Back/Forward. Each filter change adds an entry. `popstate` and `hashchange` both apply the fragment (deduplicated). A fragment with no search key, such as the skip link's `#main`, is ignored rather than clearing the search.
+4. **Unknown filter values in a link** (e.g. a program that has left the list) are dropped and the fragment is rewritten in place.
+5. **Load progress** is real: the worker streams tier 1 and reports bytes received against the manifest's sizes (§17.3).
+6. **Results are shown 50 at a time** ("Show more results (N more)", which moves focus to the first new result). The engine is asked for all results (limit 2,000; rescoring caps candidates at 300 per field), so **the CSV holds every result**, and printing renders all of them first (`beforeprint`).
+7. **CSV export** matches the downloads' conventions (UTF-8, no byte-order mark, CRLF, lists joined with "; "). Columns: rank, score, label, name, kind, programs, countries, listed_on, matched_field, matched_text, match_detail, entity_id, dataset, data_as_of, url. Unlike the downloads, text cells that start with `= + - @`, a tab or a carriage return get a leading apostrophe, because this file is made to be opened in a spreadsheet. File name: `sanctions-search-<query>-<dataAsOf>.csv`.
+8. **Print:** the search form, status, nav and buttons are hidden; a line gives the search, minimum score, filters, data date and print date; each result prints its absolute entity URL; highlights print underlined.
+9. **Keyboard**, beyond §7.3: Home/End jump to the first or last result, Up on the first result returns to the box, and Esc clears the box in every browser. When a new response replaces the list (tier 2 arriving, a late reply), focus stays on the same entry.
+10. **The live region** (`role="status"`) announces "N results for “…”" (plus the filters), at once after Enter or a filter change and 0.8 s after typing stops; and once "The search index is still loading. Results will follow." if a search waits for tier 1.
+11. **New styles:** `--color-mark` for highlights (contrast-tested in both themes), `.js-only`, `.print-only`, and a global `[hidden] { display: none !important }` so the attribute always beats a component's `display`.
+12. **Performance marks** `sss:names-ready`, `sss:first-result` and `sss:details-ready` let `pnpm bench:page` time the real page.
+13. **§8 layout:** the UI code is in `src/search/ui/`, beside the engine; §8 does not list it.
+
+### 17.5 Findings for later phases
+
+1. **Phase 5: entity URLs.** Results and the CSV link to `/entity/<dataset>/<sourceId>/`, with `dataset` and `sourceId` passed through `encodeURIComponent` (`entityPath()` in `src/search/ui/csv.ts`). The entity pages must use the same paths; until they exist the links 404, as expected. The E2E test clicks a result and checks the URL only.
+2. **"Show more" is not covered by E2E**: the fixture has 9 entities, and results come 50 at a time. A larger fixture (Phase 5 or 6) or a test-only page size would cover it.
+3. **Phase 6: `deploy.yml`** must run `pnpm index:build` (as well as `data:export`) before `astro build`, against the same snapshot; otherwise the build stops with a clear message. CI already does this on the fixture.
+4. **Phase 7: GoatCounter** must count `location.pathname` only (its default includes the query string, which no longer holds searches, but should still be stripped as §7.4 says). It never sees the fragment.
+5. **Slow networks:** the first search on Slow 4G is still about 13 s (§17.3). If that needs to improve, the next lever is still the per-name display table in `summary.json` (§15.7.3), or Brotli if Pages ever serves it.
+6. **Downloads and CSV formulas:** the bulk CSV downloads do not neutralize formula-like cells, by design (they are data files); the search export does. If you want the same in the downloads, it is a one-line change in `csvField()`, at the cost of altering a few values.
