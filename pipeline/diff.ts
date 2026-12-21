@@ -150,3 +150,11 @@ export function commitMessage(dataset: string, dataAsOf: string, d: EntityDiff |
   const c = diffCounts(d);
   return `${dataset}: data as of ${dataAsOf} (+${c.added} −${c.removed} ~${c.modified})`;
 }
+
+/** "ofac-sdn: baseline, data as of 2026-12-18 (19635 entities)" */
+export const baselineCommitMessage = (dataset: string, dataAsOf: string, entityCount: number) =>
+  `${dataset}: baseline, data as of ${dataAsOf} (${entityCount} entities)`;
+
+/** "ofac-sdn: data as of 2026-12-18 republished unchanged (Last-Modified …)" */
+export const republishedCommitMessage = (dataset: string, dataAsOf: string, lastModified: string) =>
+  `${dataset}: data as of ${dataAsOf} republished unchanged (Last-Modified ${lastModified})`;
