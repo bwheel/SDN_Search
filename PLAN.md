@@ -499,3 +499,130 @@ None of these change a decision in §2.
    - **`astro preview` and Playwright:** Astro 7 runs `astro preview` in the background when it detects an AI agent, so the Playwright config passes `--ignore-lock`.
    - **Biome and Markdown:** Biome 2.6 formats Markdown, so `*.md` is excluded to keep PLAN.md and README.md as written.
 6. **Not yet measured on a real GitHub runner.** That needs a push. A manual workflow that runs the spike build would confirm the runner estimate in about a minute.
+
+## 14. Phase 1 results (measured 2026-12-20)
+
+**The pipeline is built as §5 describes. No decision in §2 changes.** The differences from the §5 sketches are small and listed in §14.3.
+
+### 14.1 What was built
+
+| Piece | Where |
+|---|---|
+| Entity schema (zod) and snapshot file schemas | `src/lib/schema.ts` |
+| ISO 3166 codes, display names, label → code mapping | `src/lib/countries.ts` |
+| Identifier normalization (Phase 2 adds text normalization) | `src/lib/normalize.ts` |
+| Download file and column spec, for the exports and the Data page's field reference | `src/lib/downloads.ts` |
+| Adapter interface and registry | `pipeline/datasets/{types,registry}.ts` |
+| OFAC SDN adapter: HEAD update check, streamed download with sha256, streaming saxes parser, mappings | `pipeline/datasets/ofac-sdn/` |
+| Diff, change sets, tombstones · sanity checks · snapshot I/O | `pipeline/{diff,sanity,snapshot}.ts` |
+| `pnpm data:refresh` · `pnpm data:fixture` · `pnpm data:export` | `pipeline/{refresh,fixture,exports}.ts` |
+| Hand-made fictional fixtures: one per kind, plus native script, weak alias, date ranges, missing fields, and an added and a delisted entity | `pipeline/datasets/ofac-sdn/fixtures/` |
+| 151 unit tests | `tests/unit/` |
+
+`spike/parse.ts` was rewritten, not promoted. `spike/` is still there.
+
+**Local folders** (all under the gitignored `data/`):
+
+- `data/live/`: snapshot from `pnpm data:refresh`. In Phase 6 this is a worktree of the `data` branch, or `--out` points at one.
+- `data/fixture/`: snapshot from `pnpm data:fixture`.
+- `data/raw/<dataset>/`: downloads.
+- `data/exports/`: output of `pnpm data:export`.
+
+Fixture and live snapshots are kept apart so a fixture build never overwrites live data, and the next live refresh never diffs against the fixture. The build picks `$SSS_DATA_DIR`, else `data/live/` if it exists, else `data/fixture/` (`pipeline/paths.ts`). CI only ever has the fixture.
+
+**Fixture snapshot:** two versions, 2026-11-27 and 2026-12-04, refreshed in turn. The result is 9 entities, a change log (+1 −1 ~1) and one tombstone, so Phase 5 can test the change and tombstone pages in CI. The output is deterministic.
+
+### 14.2 Real data (live file, `dataAsOf` 2026-12-18)
+
+The live file was byte-identical to the Phase 0 download (same sha256). OFAC had not published since 18 Dec.
+
+**Entities:** 19,635, and **none fail validation**.
+
+| Kind | Count |
+|---|---|
+| organization | 10,133 |
+| person | 7,603 |
+| vessel | 1,556 |
+| aircraft | 343 |
+
+**Element counts:** the §13.1 figures hold. The parser reads 44,347 names and 50,412 name translations; the `<name>` inside `<identityDocument>` is not counted.
+
+| Source element | Count | Becomes |
+|---|---|---|
+| Name translations | 50,412 | 50,412 `names` |
+| Addresses | 25,284 | 22,078 `addresses` (3,206 have no parts and no country and are dropped) |
+| Address translations | 23,295 | 218 addresses keep other-script versions in `translations` |
+| Identity documents | 23,193 | `identifiers` |
+| Features | 58,308 | 2,852 become `identifiers` (wallets, SWIFT/BIC, call signs, MSN, tail numbers …), the rest `facts` |
+| Titles | 1,184 | `facts` ("Title") |
+| Relationships | 9,372 | 9,371 (one has no target name and its target is not on the list) |
+
+**Timings** (Ryzen 5 5600X, Node 26.15.0):
+
+| Step | Time |
+|---|---|
+| HEAD check | 0.6–0.7 s |
+| Download (111 MB) | 2.9 s |
+| Parse + validate | 3.0 s |
+| Diff against a full-size previous snapshot (simulated +50 −1 ~79) | 0.36 s |
+| Write | 0.15 s |
+| **Whole first refresh** | **7.5 s wall** |
+| Later refresh with no change (stops at HEAD) | 0.75 s wall |
+| `pnpm data:export` | 0.7 s |
+
+**Memory:** peak RSS 689 MB with Node's default heap. With the heap capped at 160 MB it still completes (about 545 MB RSS), so little of the peak is retained data. Not a problem on a 16 GB runner.
+
+**Sizes:**
+
+| File | Size |
+|---|---|
+| `entities.ndjson` | 22.2 MiB (2.8 MiB gzipped) |
+| `entities.json` | 22.2 MiB |
+| `names.csv` | 3.8 MiB |
+| `entities.csv` | 3.75 MiB |
+| `facts.csv` | 3.7 MiB |
+| `addresses.csv` | 2.4 MiB |
+| `identifiers.csv` | 1.6 MiB |
+| `relationships.csv` | 0.8 MiB |
+
+**Data quirks found:**
+
+- 6 relationships point at entities that are not on the SDN list. Phase 5 must show them as plain text, not links.
+- 1,173 entities have no country at all, so the country filter cannot find them.
+- OFAC country labels without an ISO code are mapped by name: Kosovo → XK, Netherlands Antilles → AN (neither is ISO 3166-1, kept on purpose), West Bank / Region: Gaza / Palestinian → PS, Curacao → CW, Region: Northern Mali → ML. "undetermined" maps to no country.
+- Vessel flags are free text ("St. Kitts & Nevis", "Democratic People's Republic of Korea"), mapped through aliases. False flags ("Mozambique (False)") and former flags do not add a country.
+- 341 identity documents have `isValid` false. Their note says "Marked not valid by the source"; OFAC does not define the flag further.
+
+### 14.3 Differences from the §5 sketches
+
+None of these changes a decision in §2.
+
+1. **Adapter interface (§5.1).**
+   - `fetch(dir)` takes the folder to download into.
+   - `parse()` returns `{ entities, info() }`. `info()` gives `dataAsOf`, element counts and warnings once the entities are read. `dataAsOf` is in the XML, so a bare `AsyncIterable<Entity>` could not carry it.
+   - Optional `fixture()` (the committed fixture's versions) and `sanity` (threshold overrides).
+2. **Entity schema (§5.2) additions.**
+   - `addresses[].translations?`: the address in other scripts (218 OFAC addresses).
+   - `facts[].note?`: the source's comment, e.g. "Alt. POB".
+   - `names[].script` is an ISO 15924 code (`Latn`, `Cyrl`, `Arab`, `Hans` …).
+   - `parts` uses `given`, `middle`, `family`, `maiden`, `patronymic`, `matronymic`, `nickname`.
+   - The schema enforces three invariants: `id` is `dataset:sourceId`, `name` is one of the primary names, and `countries` is sorted and unique.
+3. **Facts and identifiers.** Fact types are readable English labels ("Birth date", "Vessel flag", "Secondary sanctions risk"). Identity document types are OFAC's own labels ("Passport", "Vessel Registration Identification"). Unknown feature types become facts and are reported as warnings, so a new OFAC feature type never fails a refresh.
+4. **`meta.json` (§5.3)** also records `dataset`, `etag`, `bytes` and `kinds` (counts per kind). `dataAsOf` is stored as a date (`2026-12-18`).
+5. **Change logs (§5.3)** list names as well as ids (`added: [{id, name}]`), plus `dataAsOf` and `previousDataAsOf`, so Phase 5 needs no join to render them. If a source republishes with the same `dataAsOf`, the second diff is merged into that date's change log.
+6. **The first snapshot is a baseline:** no change log, otherwise the first entry would list 19,635 additions. The Changes page (Phase 5) starts empty and needs an empty state.
+7. **Sanity thresholds** (`pipeline/sanity.ts`, overridable per adapter):
+   - entity count change ≤ 3 %;
+   - share of entities changed ≤ 10 %;
+   - at most 20 entities missing a "required" field (`programs`, `sanctionTypes`, `listedOn`; none are missing today).
+
+   `--force` overrides them. The fixture build loosens the two percentage checks, because every change to 9 entities is large.
+8. **Update check.** HEAD on the API URL returns `Last-Modified` directly. That value (16:32:24) differs from the S3 object's `Last-Modified` on the redirected GET (16:32:27). The HEAD value is stored, so the next HEAD compares like with like. If the bytes match the previous sha256, only `lastModified` in meta.json changes.
+9. **Official record link:** `https://sanctionssearch.ofac.treas.gov/Details.aspx?id=<sourceId>`. Checked: the Sanctions List Search uses the same entity ids as the XML.
+10. **`pnpm data:export`** is a new script (§8 did not list it). `deploy.yml` (Phase 6) runs it before the build.
+
+### 14.4 Findings for later phases
+
+1. **CSV encoding (Phase 5, Data page).** The CSVs are UTF-8 without a byte-order mark, with CRLF line endings. Excel may garble non-Latin text unless the file is imported as UTF-8. Either say so on the Data page, or add a BOM (which in turn trips up some scripts).
+2. **Phase 6 output.** `pnpm data:refresh` prints a JSON summary on stdout with `status` (`unchanged`, `same-content`, `baseline`, `updated`), the diff counts and a ready-made `commitMessage` (`ofac-sdn: data as of … (+N −N ~N)`). `refresh.yml` can use these directly. Validation and sanity failures exit non-zero with the failing entities or checks in the report.
+3. **Phase 2 index input.** The index builder should read entities from the snapshot (`readEntities()` in `pipeline/snapshot.ts`), not from the spike's ndjson. Name translations carry `script`, so non-Latin names can be found without re-detecting the script.
