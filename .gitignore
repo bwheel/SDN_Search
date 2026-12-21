@@ -20,4 +20,3 @@ blob-report/
 
 # Local data: raw downloads and generated indexes are never committed
 /data/
-spike/site/dist/

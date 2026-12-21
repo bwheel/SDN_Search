@@ -6,7 +6,6 @@
     "dist-legacy",
     "data",
     "node_modules",
-    "spike/site/dist",
     "playwright-report",
     "test-results"
   ],
