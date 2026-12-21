@@ -2,7 +2,8 @@
 // OFAC data at the default threshold must not fall below the floors below.
 // Needs a real snapshot; with only the fictional fixture it is skipped.
 //
-// Snapshot: $SSS_GOLDEN_DATA_DIR, else the build's (resolveSnapshotDir()).
+// Snapshot: $SSS_GOLDEN_DATA_DIR (CI: the `data` branch), else the build's
+// (resolveSnapshotDir()).
 // Tune with `pnpm golden`, which prints the full report.
 
 import { existsSync } from "node:fs";
@@ -26,6 +27,12 @@ const listed = new Set(datasets.flatMap((d) => d.entities.map((e) => e.id)));
 const expected = GOLDEN.flatMap((q) => q.expect);
 /** Real data, not the fictional fixture: most golden entities are on it. */
 const isReal = expected.filter((id) => listed.has(id)).length > expected.length / 2;
+
+// CI sets $SSS_GOLDEN_DATA_DIR to a checkout of the `data` branch (PLAN.md
+// §15.6.9); there the gate must run, never skip because the checkout is wrong.
+it.runIf(process.env.SSS_GOLDEN_DATA_DIR)("$SSS_GOLDEN_DATA_DIR holds real data", () => {
+  expect(isReal, `${snapshotDir} has no real snapshot`).toBe(true);
+});
 
 describe.skipIf(!isReal)(`golden search set (${snapshotDir})`, () => {
   let runs: GoldenRun[];
