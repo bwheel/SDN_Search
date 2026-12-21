@@ -26,7 +26,8 @@
     "index:build": "node pipeline/build-index.ts",
     "golden": "node tests/golden/report.ts",
     "bench:search": "node tests/bench/search-bench.ts",
-    "bench:pages": "node tests/bench/page-weight.ts"
+    "bench:pages": "node tests/bench/page-weight.ts",
+    "bench:page": "node tests/bench/search-page.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

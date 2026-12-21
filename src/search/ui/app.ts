@@ -282,8 +282,15 @@ export function startSearchPage(): void {
           showResults(null);
         }
         showStatus(status);
+        // Timings for pnpm bench:page (tests/bench/search-page.ts).
         if (status.names === "ready" && !performance.getEntriesByName("sss:names-ready").length) {
           performance.mark("sss:names-ready");
+        }
+        if (
+          status.details === "ready" &&
+          !performance.getEntriesByName("sss:details-ready").length
+        ) {
+          performance.mark("sss:details-ready");
         }
         // Tier 2 arrived: search again, now including IDs, addresses and remarks.
         if (status.details === "ready" && response && !response.searched.details) search(false);
