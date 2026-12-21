@@ -930,7 +930,7 @@ Also tested:
 - robots.txt, sitemap (pages in, 404 out), manifest and icons;
 - every download is served, and the CSV has no BOM and CRLF endings.
 
-**CI:** `ci.yml` now runs `pnpm data:export` before the build, installs Chromium, runs `pnpm test:e2e`, and uploads traces on failure. Its runtime on GitHub has not been measured yet.
+**CI:** `ci.yml` now runs `pnpm data:export` before the build, installs Chromium, runs `pnpm test:e2e`, and uploads traces on failure. The whole job passed on PR #9 in 1 min 5 s on a GitHub-hosted runner.
 
 ### 16.4 Differences from the plan
 
