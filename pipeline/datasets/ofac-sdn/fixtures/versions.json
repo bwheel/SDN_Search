@@ -1,0 +1,33 @@
+{
+  "$comment": "pnpm data:fixture builds the snapshot by refreshing from each version in turn. Version 2 adds 1009, removes 1010 (tombstone) and modifies 1001.",
+  "versions": [
+    {
+      "dataAsOf": "2026-11-27",
+      "entities": [
+        "person",
+        "organization",
+        "vessel",
+        "aircraft",
+        "native-script",
+        "weak-alias",
+        "date-ranges",
+        "missing-fields",
+        "delisted"
+      ]
+    },
+    {
+      "dataAsOf": "2026-12-04",
+      "entities": [
+        "person-v2",
+        "organization",
+        "vessel",
+        "aircraft",
+        "native-script",
+        "weak-alias",
+        "date-ranges",
+        "missing-fields",
+        "added"
+      ]
+    }
+  ]
+}

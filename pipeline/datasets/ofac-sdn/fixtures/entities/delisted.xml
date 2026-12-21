@@ -1,0 +1,47 @@
+    <!-- Only in the first fixture version: removed in the second, so it becomes a tombstone. -->
+    <entity id="1010">
+      <generalInfo>
+        <identityId>9010</identityId>
+        <entityType refId="601">Entity</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9010" datePublished="1995-08-01">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="202" id="9110">CUBA</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9210">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities />
+      <names>
+        <name id="59001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="69001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFullName>FORMER EXAMPLE ENTERPRISES S.A.</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80010">
+          <country refId="11073">Cuba</country>
+          <translations>
+            <translation id="81012">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82017">
+                  <type refId="1454">CITY</type>
+                  <value>Havana</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+    </entity>

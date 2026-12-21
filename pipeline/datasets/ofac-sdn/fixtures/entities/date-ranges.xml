@@ -1,0 +1,112 @@
+    <!-- Date ranges: a birth year range, an approximate year, a month-only date; a place of
+         birth with a comment; a relationship with a date range and one to an entity that is
+         not on the list. -->
+    <entity id="1007">
+      <generalInfo>
+        <identityId>9007</identityId>
+        <entityType refId="600">Individual</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9007" datePublished="2011-05-18">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="91020" id="9108">SYRIA</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9207">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities>
+        <legalAuthority refId="1806" id="9305">Executive Order 13573 (Syria)</legalAuthority>
+      </legalAuthorities>
+      <names>
+        <name id="56001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="66001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFirstName>Marcus</formattedFirstName>
+              <formattedLastName>TEMPORA</formattedLastName>
+              <formattedFullName>TEMPORA, Marcus</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses />
+      <features>
+        <feature id="90601">
+          <type featureTypeId="8">Birthdate</type>
+          <versionId>601</versionId>
+          <value>1955 to 1957</value>
+          <valueDate id="91601">
+            <fromDateBegin>1955-01-01</fromDateBegin>
+            <fromDateEnd>1955-12-31</fromDateEnd>
+            <toDateBegin>1957-01-01</toDateBegin>
+            <toDateEnd>1957-12-31</toDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>true</isDateRange>
+          </valueDate>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90602">
+          <type featureTypeId="8">Birthdate</type>
+          <versionId>602</versionId>
+          <value>circa 1951</value>
+          <valueDate id="91602">
+            <fromDateBegin>1951-01-01</fromDateBegin>
+            <fromDateEnd>1951-01-01</fromDateEnd>
+            <toDateBegin>1951-12-31</toDateBegin>
+            <toDateEnd>1951-12-31</toDateEnd>
+            <isApproximate>true</isApproximate>
+            <isDateRange>false</isDateRange>
+          </valueDate>
+          <isPrimary>false</isPrimary>
+        </feature>
+        <feature id="90603">
+          <type featureTypeId="8">Birthdate</type>
+          <versionId>603</versionId>
+          <value>Mar 1960</value>
+          <valueDate id="91603">
+            <fromDateBegin>1960-03-01</fromDateBegin>
+            <fromDateEnd>1960-03-01</fromDateEnd>
+            <toDateBegin>1960-03-31</toDateBegin>
+            <toDateEnd>1960-03-31</toDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>false</isDateRange>
+          </valueDate>
+          <isPrimary>false</isPrimary>
+        </feature>
+        <feature id="90604">
+          <type featureTypeId="9">Place of Birth</type>
+          <versionId>604</versionId>
+          <value>Damascus, Syria</value>
+          <isPrimary>true</isPrimary>
+          <comments>Alt. POB</comments>
+        </feature>
+        <feature id="90605">
+          <type featureTypeId="10">Nationality Country</type>
+          <versionId>605</versionId>
+          <value>Syria</value>
+          <valueRefId>11197</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+      </features>
+      <relationships>
+        <relationship id="97601">
+          <type refId="15005">Family member of</type>
+          <relatedEntity entityId="1001">SAMPLE, Johnathan Quincy</relatedEntity>
+          <quality refId="1540">High</quality>
+          <dateRange id="98601">
+            <fromDateBegin>2019-07-16</fromDateBegin>
+            <fromDateEnd>2019-07-16</fromDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>true</isDateRange>
+          </dateRange>
+        </relationship>
+        <relationship id="97602">
+          <type refId="15000">Associate Of</type>
+          <relatedEntity entityId="99999">OFF-LIST EXAMPLE PERSON</relatedEntity>
+        </relationship>
+      </relationships>
+    </entity>

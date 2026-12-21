@@ -1,0 +1,210 @@
+    <!-- Person, version 2 of the fixture: an N.K.A. alias added and the address changed. Was: aliases (A.K.A., F.K.A.), name parts, passport with dates, nationality, title, remarks. -->
+    <entity id="1001">
+      <generalInfo>
+        <identityId>9001</identityId>
+        <entityType refId="600">Individual</entityType>
+        <remarks>Fictional entity for tests.</remarks>
+        <title>Director of Example Procurement</title>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9001" datePublished="2015-06-01">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="211" id="9101">SDGT</sanctionsProgram>
+        <sanctionsProgram refId="91901" id="9102">IRAN-EO13902</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9201">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities>
+        <legalAuthority refId="1828" id="9301">Executive Order 13224 (Terrorism)</legalAuthority>
+      </legalAuthorities>
+      <names>
+        <name id="50003">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1401">F.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="60003">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFirstName>Ivan</formattedFirstName>
+              <formattedLastName>EXAMPLOV</formattedLastName>
+              <formattedFullName>EXAMPLOV, Ivan</formattedFullName>
+              <nameParts>
+                <namePart id="70005">
+                  <type refId="1520">Last Name</type>
+                  <value>EXAMPLOV</value>
+                </namePart>
+                <namePart id="70006">
+                  <type refId="1521">First Name</type>
+                  <value>Ivan</value>
+                </namePart>
+              </nameParts>
+            </translation>
+          </translations>
+        </name>
+        <name id="50001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="60001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFirstName>Johnathan Quincy</formattedFirstName>
+              <formattedLastName>SAMPLE</formattedLastName>
+              <formattedFullName>SAMPLE, Johnathan Quincy</formattedFullName>
+              <nameParts>
+                <namePart id="70001">
+                  <type refId="1520">Last Name</type>
+                  <value>SAMPLE</value>
+                </namePart>
+                <namePart id="70002">
+                  <type refId="1521">First Name</type>
+                  <value>Johnathan</value>
+                </namePart>
+                <namePart id="70003">
+                  <type refId="1522">Middle Name</type>
+                  <value>Quincy</value>
+                </namePart>
+              </nameParts>
+            </translation>
+          </translations>
+        </name>
+        <name id="50002">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1400">A.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="60002">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFirstName>John Q.</formattedFirstName>
+              <formattedLastName>SAMPLE</formattedLastName>
+              <formattedFullName>SAMPLE, John Q.</formattedFullName>
+              <nameParts>
+                <namePart id="70004">
+                  <type refId="1520">Last Name</type>
+                  <value>SAMPLE</value>
+                </namePart>
+              </nameParts>
+            </translation>
+          </translations>
+        </name>
+        <name id="50004">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1402">N.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="60004">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFullName>SAMPLE-SMITH, Johnathan</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80001">
+          <country refId="11109">Iran</country>
+          <translations>
+            <translation id="81001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82001">
+                  <type refId="1451">ADDRESS1</type>
+                  <value>48 Example Avenue</value>
+                </addressPart>
+                <addressPart id="82002">
+                  <type refId="1454">CITY</type>
+                  <value>Tehran</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+      <features>
+        <feature id="90001">
+          <type featureTypeId="8">Birthdate</type>
+          <versionId>1</versionId>
+          <value>15 Mar 1980</value>
+          <valueDate id="91001">
+            <fromDateBegin>1980-03-15</fromDateBegin>
+            <fromDateEnd>1980-03-15</fromDateEnd>
+            <toDateBegin>1980-03-15</toDateBegin>
+            <toDateEnd>1980-03-15</toDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>false</isDateRange>
+          </valueDate>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90002">
+          <type featureTypeId="9">Place of Birth</type>
+          <versionId>2</versionId>
+          <value>Beirut, Lebanon</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90003">
+          <type featureTypeId="10">Nationality Country</type>
+          <versionId>3</versionId>
+          <value>Lebanon</value>
+          <valueRefId>11126</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90004">
+          <type featureTypeId="224">Gender</type>
+          <versionId>4</versionId>
+          <value>Male</value>
+          <valueRefId>91526</valueRefId>
+          <isPrimary>true</isPrimary>
+          <reliability refId="1560">Confirmed</reliability>
+        </feature>
+        <feature id="90005">
+          <type featureTypeId="11">Citizenship Country</type>
+          <versionId>5</versionId>
+          <value>Iran</value>
+          <valueRefId>11109</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+      </features>
+      <identityDocuments>
+        <identityDocument id="95001">
+          <type refId="1571">Passport</type>
+          <name nameId="50001" nameTranslationId="60001">SAMPLE, Johnathan Quincy</name>
+          <documentNumber>A1234567</documentNumber>
+          <isValid>true</isValid>
+          <issuingCountry refId="11126">Lebanon</issuingCountry>
+          <issueDate id="96001">
+            <fromDateBegin>2010-01-02</fromDateBegin>
+            <fromDateEnd>2010-01-02</fromDateEnd>
+            <toDateBegin>2010-01-02</toDateBegin>
+            <toDateEnd>2010-01-02</toDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>false</isDateRange>
+          </issueDate>
+          <expirationDate id="96002">
+            <fromDateBegin>2020-01-01</fromDateBegin>
+            <fromDateEnd>2020-01-01</fromDateEnd>
+            <toDateBegin>2020-01-01</toDateBegin>
+            <toDateEnd>2020-01-01</toDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>false</isDateRange>
+          </expirationDate>
+        </identityDocument>
+        <identityDocument id="95002">
+          <type refId="1626">National ID No.</type>
+          <name nameId="50001" nameTranslationId="60001">SAMPLE, Johnathan Quincy</name>
+          <documentNumber>123-456-789</documentNumber>
+          <isValid>true</isValid>
+          <issuingCountry refId="11109">Iran</issuingCountry>
+        </identityDocument>
+      </identityDocuments>
+      <relationships>
+        <relationship id="97001">
+          <type refId="91725">Leader or official of</type>
+          <relatedEntity entityId="1002">EXAMPLE TRADING COMPANY LLC</relatedEntity>
+        </relationship>
+      </relationships>
+    </entity>

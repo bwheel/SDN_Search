@@ -1,0 +1,132 @@
+    <!-- Vessel: call sign, IMO and MMSI documents, flags (current, former, false), an address
+         with no parts and no country (dropped). -->
+    <entity id="1003">
+      <generalInfo>
+        <identityId>9003</identityId>
+        <entityType refId="602">Vessel</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9003" datePublished="2019-09-04">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="205" id="9104">IRAN</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9203">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities />
+      <names>
+        <name id="52001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="62001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedLastName>SEA EXAMPLE</formattedLastName>
+              <formattedFullName>SEA EXAMPLE</formattedFullName>
+              <nameParts>
+                <namePart id="72001">
+                  <type refId="1526">Vessel Name</type>
+                  <value>SEA EXAMPLE</value>
+                </namePart>
+              </nameParts>
+            </translation>
+          </translations>
+        </name>
+        <name id="52002">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1401">F.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="62002">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedLastName>OCEAN SAMPLE</formattedLastName>
+              <formattedFullName>OCEAN SAMPLE</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80004">
+          <translations>
+            <translation id="81005">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+      <features>
+        <feature id="90201">
+          <type featureTypeId="1">Vessel Call Sign</type>
+          <versionId>201</versionId>
+          <value>3EXA9</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90202">
+          <type featureTypeId="3">Vessel Flag</type>
+          <versionId>202</versionId>
+          <value>Panama</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90203">
+          <type featureTypeId="24">Former Vessel Flag</type>
+          <versionId>203</versionId>
+          <value>Liberia</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90204">
+          <type featureTypeId="25">Other Vessel Flag</type>
+          <versionId>204</versionId>
+          <value>Mozambique (False)</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90205">
+          <type featureTypeId="2">VESSEL TYPE</type>
+          <versionId>205</versionId>
+          <value>Crude Oil Tanker</value>
+          <valueRefId>705</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90206">
+          <type featureTypeId="6">Vessel Gross Registered Tonnage</type>
+          <versionId>206</versionId>
+          <value>81,000</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90207">
+          <type featureTypeId="7">Vessel Year of Build</type>
+          <versionId>207</versionId>
+          <value>2001</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90208">
+          <type featureTypeId="4">Vessel Owner</type>
+          <versionId>208</versionId>
+          <value>Example Shipping Ltd</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+      </features>
+      <identityDocuments>
+        <identityDocument id="95201">
+          <type refId="1640">Vessel Registration Identification</type>
+          <name nameId="52001" nameTranslationId="62001">SEA EXAMPLE</name>
+          <documentNumber>IMO 9999991</documentNumber>
+          <isValid>true</isValid>
+        </identityDocument>
+        <identityDocument id="95202">
+          <type refId="91264">MMSI</type>
+          <name nameId="52001" nameTranslationId="62001">SEA EXAMPLE</name>
+          <documentNumber>355000001</documentNumber>
+          <isValid>true</isValid>
+        </identityDocument>
+      </identityDocuments>
+      <relationships>
+        <relationship id="97201">
+          <type refId="15003">Owned or Controlled By</type>
+          <relatedEntity entityId="1002">EXAMPLE TRADING COMPANY LLC</relatedEntity>
+        </relationship>
+      </relationships>
+    </entity>
