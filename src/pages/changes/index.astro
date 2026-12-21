@@ -1,0 +1,112 @@
+---
+// /changes/: every update the site has recorded, newest first, one table per
+// year (PLAN.md §7.1, §18). The first snapshot is a baseline with no change
+// log (§14.3.6), so a new site starts with the empty state.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getEntityData } from "../../lib/entity-data.ts";
+import { changeCounts } from "../../lib/entity-view.ts";
+import { formatCount, formatDate } from "../../lib/format.ts";
+import { url } from "../../lib/url.ts";
+import { site } from "../../site.config.ts";
+
+const data = await getEntityData();
+const datasets = [...data.datasets.values()];
+const rows = data.changeLogs.flatMap((log) =>
+  Object.entries(log.datasets).map(([id, set]) => ({
+    date: log.date,
+    dataset: data.datasets.get(id)!,
+    counts: changeCounts(set),
+  })),
+);
+const years = [...new Set(rows.map((r) => r.date.slice(0, 4)))];
+const feed = url("changes/feed.xml");
+---
+
+<BaseLayout
+  title="Recent changes"
+  description="Every update to the sanctions lists this site carries: entries added, removed and changed, by date. Also as an RSS feed."
+>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={`${site.name}: changes`} href={feed} />
+  <h1>Recent changes</h1>
+  <p class="lead">
+    Each time a publisher releases a new version of a list, this site records which entries were
+    added, removed or changed.
+  </p>
+  <p class="prose">
+    Follow updates with the <a href={feed}>RSS feed</a>. Removed entries keep a page with their name
+    and removal date only. Data as of{" "}
+    {
+      datasets.map((d, i) => (
+        <>
+          {i > 0 && ", "}
+          <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time> ({d.shortTitle})
+        </>
+      ))
+    }.
+  </p>
+
+  {
+    rows.length === 0 ? (
+      <div class="callout">
+        <h2>No changes recorded yet</h2>
+        <p>
+          This site started keeping a change log with its first copy of the data. Nothing has
+          changed since. The lists are checked {site.refreshSchedule}, and any change will be listed
+          here.
+        </p>
+      </div>
+    ) : (
+      years.map((year) => (
+        <section aria-labelledby={`y${year}`}>
+          <h2 id={`y${year}`}>{year}</h2>
+          <div class="table-scroll">
+            <table class="changes">
+              <caption class="visually-hidden">Changes in {year}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">List</th>
+                  <th scope="col" class="num">Added</th>
+                  <th scope="col" class="num">Removed</th>
+                  <th scope="col" class="num">Changed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows
+                  .filter((r) => r.date.startsWith(year))
+                  .map((r) => (
+                    <tr>
+                      <th scope="row" class="nowrap">
+                        <a href={url(`changes/${r.date}/`)}>
+                          <time datetime={r.date}>{formatDate(r.date)}</time>
+                        </a>
+                      </th>
+                      <td>{r.dataset.shortTitle}</td>
+                      <td class="num">{formatCount(r.counts.added)}</td>
+                      <td class="num">{formatCount(r.counts.removed)}</td>
+                      <td class="num">{formatCount(r.counts.modified)}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))
+    )
+  }
+</BaseLayout>
+
+<style>
+  .changes {
+    max-width: 44rem;
+  }
+
+  .changes th[scope="row"] {
+    font-weight: var(--weight-normal);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

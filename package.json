@@ -30,6 +30,7 @@
     "bench:page": "node tests/bench/search-page.ts"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.2",
     "minisearch": "^7.2.0",

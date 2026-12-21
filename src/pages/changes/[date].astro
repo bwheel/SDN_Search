@@ -1,0 +1,155 @@
+---
+// /changes/<date>/: one update, per list: entries added, removed and changed,
+// each linked to its page (a tombstone for removed entries). Change logs carry
+// names (§14.3.5), so nothing here needs the entities themselves.
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { type EntityData, getEntityData, pageRef } from "../../lib/entity-data.ts";
+import { changeCounts, countsWords, fieldList } from "../../lib/entity-view.ts";
+import { formatDate } from "../../lib/format.ts";
+import type { ChangeLog } from "../../lib/schema.ts";
+import { url } from "../../lib/url.ts";
+import { site } from "../../site.config.ts";
+
+export const getStaticPaths = (async () => {
+  const data = await getEntityData();
+  return data.changeLogs.map((log, i) => ({
+    params: { date: log.date },
+    props: {
+      log,
+      // changeLogs is newest first.
+      newer: data.changeLogs[i - 1]?.date,
+      older: data.changeLogs[i + 1]?.date,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  log: ChangeLog;
+  newer?: string;
+  older?: string;
+}
+
+const { log, newer, older } = Astro.props;
+const data: EntityData = await getEntityData();
+const when = formatDate(log.date);
+const sets = Object.entries(log.datasets).map(([id, set]) => ({
+  dataset: data.datasets.get(id)!,
+  set,
+  counts: changeCounts(set),
+}));
+const summary = sets.map((s) => `${s.dataset.shortTitle}: ${countsWords(s.counts)}`).join("; ");
+const link = (id: string) => pageRef(data, id);
+const feed = url("changes/feed.xml");
+---
+
+<BaseLayout title={`Changes on ${when}`} description={`Sanctions list changes on ${when}. ${summary}.`}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={`${site.name}: changes`} href={feed} />
+  <p class="breadcrumb"><a href={url("changes/")}>Recent changes</a></p>
+  <h1>Changes on <time datetime={log.date}>{when}</time></h1>
+
+  {
+    sets.map(({ dataset, set, counts }) => (
+      <section aria-labelledby={`list-${dataset.id}`}>
+        <h2 id={`list-${dataset.id}`}>{dataset.title}</h2>
+        <p class="muted">
+          {countsWords(counts)}. Data as of <time datetime={set.dataAsOf}>{formatDate(set.dataAsOf)}</time>,
+          compared with <time datetime={set.previousDataAsOf}>{formatDate(set.previousDataAsOf)}</time>.
+        </p>
+
+        {set.added.length > 0 && (
+          <>
+            <h3 id={`added-${dataset.id}`}>Added ({set.added.length})</h3>
+            <ul class="entries" aria-labelledby={`added-${dataset.id}`}>
+              {set.added.map((r) => {
+                const ref = link(r.id);
+                return (
+                  <li>
+                    {ref ? <a href={url(ref.path)} dir="auto">{r.name}</a> : <span dir="auto">{r.name}</span>}
+                    {ref?.removed && <span class="muted"> (since removed)</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+
+        {set.removed.length > 0 && (
+          <>
+            <h3 id={`removed-${dataset.id}`}>Removed ({set.removed.length})</h3>
+            <ul class="entries" aria-labelledby={`removed-${dataset.id}`}>
+              {set.removed.map((r) => {
+                const ref = link(r.id);
+                return (
+                  <li>
+                    {ref ? <a href={url(ref.path)} dir="auto">{r.name}</a> : <span dir="auto">{r.name}</span>}
+                    {ref && !ref.removed && <span class="muted"> (since listed again)</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+
+        {set.modified.length > 0 && (
+          <>
+            <h3 id={`changed-${dataset.id}`}>Changed ({set.modified.length})</h3>
+            <ul class="entries" aria-labelledby={`changed-${dataset.id}`}>
+              {set.modified.map((r) => {
+                const ref = link(r.id);
+                return (
+                  <li>
+                    {ref ? <a href={url(ref.path)} dir="auto">{r.name}</a> : <span dir="auto">{r.name}</span>}
+                    <span class="muted">: {fieldList(r.fields)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+    ))
+  }
+
+  {
+    (newer || older) && (
+      <nav class="pager no-print" aria-label="Other updates">
+        <ul>
+          {older && (
+            <li>
+              <a href={url(`changes/${older}/`)} rel="prev">
+                Previous update: <time datetime={older}>{formatDate(older)}</time>
+              </a>
+            </li>
+          )}
+          {newer && (
+            <li>
+              <a href={url(`changes/${newer}/`)} rel="next">
+                Next update: <time datetime={newer}>{formatDate(newer)}</time>
+              </a>
+            </li>
+          )}
+        </ul>
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .entries {
+    max-width: var(--measure);
+  }
+
+  .pager ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-7);
+  }
+
+  .pager li + li {
+    margin-top: 0;
+  }
+</style>

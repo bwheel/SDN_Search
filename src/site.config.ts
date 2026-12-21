@@ -18,9 +18,10 @@ export const site = {
   themeColor: { light: "#ffffff", dark: "#14171b" },
 } as const;
 
-/** Header navigation. The Changes page joins in Phase 5. */
+/** Header navigation (PLAN.md §7.3). */
 export const nav = [
   { href: "", label: "Search" },
+  { href: "changes/", label: "Changes" },
   { href: "data/", label: "Data" },
   { href: "help/", label: "How to search" },
   { href: "about/", label: "About" },
