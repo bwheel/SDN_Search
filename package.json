@@ -22,6 +22,7 @@
     "test:e2e": "playwright test",
     "data:fixture": "node pipeline/fixture.ts",
     "data:refresh": "node pipeline/refresh.ts",
+    "data:export": "node pipeline/exports.ts",
     "spike:parse": "node spike/parse.ts",
     "spike:index": "node spike/build-index.ts",
     "spike:bench": "node spike/bench-worker.ts",
