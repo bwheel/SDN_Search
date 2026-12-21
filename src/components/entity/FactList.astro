@@ -20,7 +20,7 @@ const { groups } = Astro.props;
           {g.facts.length === 1 ? (
             <Fact fact={g.facts[0]!} />
           ) : (
-            <ul class="values">
+            <ul class="entity-values">
               {g.facts.map((f) => (
                 <li>
                   <Fact fact={f} />
@@ -33,15 +33,3 @@ const { groups } = Astro.props;
     ))
   }
 </dl>
-
-<style>
-  .values {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .values li + li {
-    margin-top: var(--space-1);
-  }
-</style>

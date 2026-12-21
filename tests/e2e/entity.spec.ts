@@ -13,7 +13,7 @@ test.describe("entity page", () => {
   test("the header names the entry, its list and the official record", async ({ page }) => {
     await page.goto("entity/ofac-sdn/1001/");
     await expect(page).toHaveTitle("SAMPLE, Johnathan Quincy · Super Sanctions Search");
-    await expect(page.locator(".badge")).toHaveText("Person");
+    await expect(page.locator(".entity-badge")).toHaveText("Person");
     const facts = page.locator(".entity-head dl");
     await expect(facts).toContainText("ProgramsIRAN-EO13902, SDGT");
     await expect(facts).toContainText("Listed onJune 1, 2015");
@@ -26,7 +26,7 @@ test.describe("entity page", () => {
       "href",
       "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=1001",
     );
-    await expect(page.locator(".verify")).toContainText("as of December 4, 2026");
+    await expect(page.locator(".entity-verify")).toContainText("as of December 4, 2026");
     await page.getByRole("link", { name: "OFAC SDN list" }).click();
     await expect(page).toHaveURL(/\/data\/ofac-sdn\/$/);
   });

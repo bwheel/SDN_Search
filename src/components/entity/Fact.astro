@@ -10,10 +10,4 @@ interface Props {
 const { fact } = Astro.props;
 ---
 
-<span dir="auto" class="value">{fact.value}</span>{fact.note && <span class="muted"> ({fact.note})</span>}
-
-<style>
-  .value {
-    overflow-wrap: anywhere;
-  }
-</style>
+<span dir="auto" class="entity-value">{fact.value}</span>{fact.note && <span class="muted"> ({fact.note})</span>}
