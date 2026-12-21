@@ -1072,7 +1072,7 @@ The streamed, progress-reporting tier-1 read costs nothing measurable (load 230 
 
 The same six states run in Playwright on the fixture in CI, in both projects and with the opposite theme saved (24 axe tests per run). An early run flagged `<kbd>↓</kbd>` for review (axe cannot judge symbol-only text); the keys are now named in words.
 
-**Tests:** 289 unit tests pass (255 in Phase 3; the golden gate passes locally on live data and skips on the fixture). Playwright runs 170 tests (85 per theme project, 96 in Phase 3) in about 16 s. The whole CI sequence (`data:fixture` → `data:export` → `index:build` → `build` → `test:e2e`) also passes in a fresh clone of the branch.
+**Tests:** 289 unit tests pass (255 in Phase 3; the golden gate passes locally on live data and skips on the fixture). Playwright runs 170 tests (85 per theme project, 96 in Phase 3) in about 16 s. The whole CI sequence (`data:fixture` → `data:export` → `index:build` → `build` → `test:e2e`) also passes in a fresh clone of the branch. On PR #10 the CI job passed in 1 min 38 s on a GitHub-hosted runner (1 min 5 s in Phase 3).
 
 ### 17.4 Differences from the plan, and choices within it
 
