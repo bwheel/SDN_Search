@@ -228,6 +228,11 @@ textarea {
   color: inherit;
 }
 
+/* The inline script in Head.astro adds .js to <html> before first paint. */
+.js .no-js-only {
+  display: none;
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;

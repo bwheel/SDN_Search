@@ -16,14 +16,14 @@ const datasets = await getDatasets();
     searches run in your browser and never leave your device.
   </p>
 
-  <noscript>
-    <div class="notice">
-      <p>
-        Search needs JavaScript. Without it you can still <a href={url("data/")}>download the full
-        lists</a> as CSV or JSON.
-      </p>
-    </div>
-  </noscript>
+  {/* Shown only without JavaScript (.no-js-only), instead of <noscript>,
+       which some engines parse as text when scripting is merely disabled. */}
+  <div class="notice no-js-only">
+    <p>
+      Search needs JavaScript. Without it you can still <a href={url("data/")}>download the full
+      lists</a> as CSV or JSON.
+    </p>
+  </div>
 
   <div class="callout">
     <p>The search box is being built. Until it arrives, the lists are available as downloads.</p>

@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, typecheck, unit tests, build
+    name: Lint, typecheck, unit tests, build, E2E
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -35,8 +35,21 @@ jobs:
       # The build uses the committed fixture, never live data (PLAN.md §9).
       - name: Fixture data
         run: pnpm data:fixture
+      - name: Downloads
+        run: pnpm data:export
       - name: Search index
         run: pnpm index:build
       - name: Build
         run: pnpm build
-      # Later phases add Playwright + axe (light & dark).
+      # E2E + axe against the built site, in the light and dark projects.
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright + axe (light & dark)
+        run: pnpm test:e2e
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
