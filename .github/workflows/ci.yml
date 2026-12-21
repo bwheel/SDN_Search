@@ -28,11 +28,15 @@ jobs:
         run: pnpm lint
       - name: Typecheck
         run: pnpm typecheck
+      # The golden search tests (tests/golden/) need real OFAC data and skip
+      # here until Phase 6 gives CI the `data` branch snapshot.
       - name: Unit tests
         run: pnpm test
       # The build uses the committed fixture, never live data (PLAN.md §9).
       - name: Fixture data
         run: pnpm data:fixture
+      - name: Search index
+        run: pnpm index:build
       - name: Build
         run: pnpm build
-      # Later phases add golden search tests and Playwright + axe (light & dark).
+      # Later phases add Playwright + axe (light & dark).
