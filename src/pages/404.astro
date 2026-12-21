@@ -10,10 +10,15 @@ import { url } from "../lib/url.ts";
     <h1>Page not found</h1>
     <p class="lead">There is no page at this address. It may have moved, or the link may be mistyped.</p>
 
-    <form class="search" action={url()} method="get" role="search">
+    {/*
+      The search goes in the fragment (#q=…), which browsers never send to the
+      server. The script below builds it. The input has no `name`, so without
+      JavaScript the form opens the search page and sends no search at all.
+    */}
+    <form id="search-404" class="search" action={url()} method="get" role="search">
       <label for="q404">Search the sanctions lists</label>
       <div class="row">
-        <input id="q404" name="q" type="search" autocomplete="off" spellcheck="false" />
+        <input id="q404" type="search" autocomplete="off" spellcheck="false" maxlength="200" />
         <button class="button" type="submit">Search</button>
       </div>
     </form>
@@ -31,6 +36,18 @@ import { url } from "../lib/url.ts";
     </p>
   </div>
 </BaseLayout>
+
+<script>
+  import { EMPTY_STATE, toFragment } from "../search/ui/state.ts";
+
+  const form = document.getElementById("search-404") as HTMLFormElement;
+  const input = document.getElementById("q404") as HTMLInputElement;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const fragment = toFragment({ ...EMPTY_STATE, q: input.value.trim() });
+    location.assign(form.action + (fragment ? `#${fragment}` : ""));
+  });
+</script>
 
 <style>
   .search {
