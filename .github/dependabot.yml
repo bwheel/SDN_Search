@@ -1,0 +1,31 @@
+# Dependency updates for npm (pnpm) and GitHub Actions (PLAN.md §9).
+# Dependabot reads this file from the default branch, so it takes effect when
+# `rewrite` reaches master (Phase 7). Updates are grouped to keep the PR count
+# low; CI runs on each PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # @astrojs/check does not support TypeScript 7 yet (PLAN.md §13.6.5).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Node is pinned to 26 (.nvmrc, engines, .tool-versions); move the types
+      # with it, not ahead of it.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
