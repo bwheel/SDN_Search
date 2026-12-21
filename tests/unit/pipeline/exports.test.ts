@@ -176,12 +176,12 @@ describe("exportDataset", () => {
       dataset: "ofac-sdn",
       title: ofacSdn.title,
       dataAsOf: "2026-12-04",
-      entityCount: 9,
+      entityCount: 69,
       generatedAt: "2026-12-05T00:00:00.000Z",
     });
     expect(meta.files).toHaveLength(7);
     const json = JSON.parse(await readFile(join(out, "ofac-sdn", "entities.json"), "utf8"));
-    expect(json).toHaveLength(9);
+    expect(json).toHaveLength(69);
   });
 
   it("fails clearly when there is no snapshot", async () => {

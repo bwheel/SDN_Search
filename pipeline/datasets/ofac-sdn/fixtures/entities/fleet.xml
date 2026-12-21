@@ -1,0 +1,40 @@
+    <!-- Repeated fragment: fixture.ts writes one copy per number listed under "repeat" in
+         versions.json, filling in {{n}} (01, 02 …) and {{id}} (2001, 2002 …). Sixty
+         near-identical organizations give the search UI more than one page of results
+         ("Show more") and give 1006 a long list of entries that name it. -->
+    <entity id="{{id}}">
+      <generalInfo>
+        <identityId>{{id}}</identityId>
+        <entityType refId="601">Entity</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="{{id}}" datePublished="2024-03-12">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="205" id="{{id}}">IRAN</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="{{id}}">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities />
+      <names>
+        <name id="{{id}}">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="{{id}}">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedLastName>CRESTLINE FLEET {{n}} LIMITED</formattedLastName>
+              <formattedFullName>CRESTLINE FLEET {{n}} LIMITED</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <relationships>
+        <relationship id="{{id}}">
+          <type refId="15001">Owned or Controlled By</type>
+          <relatedEntity entityId="1006">NORTHWIND EXAMPLE BANK</relatedEntity>
+        </relationship>
+      </relationships>
+    </entity>

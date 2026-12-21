@@ -1,4 +1,4 @@
-// The search page against the fixture (9 fictional entities): search →
+// The search page against the fixture (69 fictional entities: 9 hand-made, 60 generated): search →
 // result, filters and the fragment URL, history, shared links, the old ?q=
 // addresses, the 404 form, CSV export, keyboard use, the live region, the
 // loading / empty / error states, and printing.
@@ -332,7 +332,7 @@ test.describe("CSV export and printing", () => {
     );
     expect(lines).toHaveLength(7); // header, 5 rows, trailing empty line
     expect(lines[1]).toBe(
-      "1,87,Possible,SEA EXAMPLE,Vessel,IRAN,PA,2019-09-04,name,SEA EXAMPLE,name,ofac-sdn:1003,ofac-sdn,2026-12-04,https://bwheel.github.io/SDN_Search/entity/ofac-sdn/1003/",
+      "1,88,Possible,SEA EXAMPLE,Vessel,IRAN,PA,2019-09-04,name,SEA EXAMPLE,name,ofac-sdn:1003,ofac-sdn,2026-12-04,https://bwheel.github.io/SDN_Search/entity/ofac-sdn/1003/",
     );
     const names = await resultNames(page).allTextContents();
     expect(lines.slice(1, 6).map((l) => l.split(",")[0])).toEqual(["1", "2", "3", "4", "5"]);
@@ -482,7 +482,7 @@ test.describe("loading and errors", () => {
     await expect(resultNames(page)).toHaveText(["SAMPLE, Johnathan Quincy"]);
     await expect(page.locator("#results-note")).toBeHidden();
     await expect(page.locator("#search-status-text")).toHaveText(
-      "Searching names, ID numbers, addresses and remarks of 9 entries.",
+      "Searching names, ID numbers, addresses and remarks of 69 entries.",
     );
   });
 

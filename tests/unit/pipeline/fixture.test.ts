@@ -29,6 +29,21 @@ describe("pnpm data:fixture", () => {
     ]);
   });
 
+  it("adds 60 generated entries to both versions, so none appear in the change log", async () => {
+    const dir = await tempDir();
+    await buildFixture(dir, [ofacSdn]);
+    const files = await snapshotFiles(dir);
+    const lines = (files["datasets/ofac-sdn/entities.ndjson"] ?? "").trim().split("\n");
+    const fleet = lines
+      .map((l) => JSON.parse(l))
+      .filter((e) => e.name.startsWith("CRESTLINE FLEET"));
+    expect(lines).toHaveLength(69);
+    expect(fleet).toHaveLength(60);
+    expect(fleet[0]).toMatchObject({ id: "ofac-sdn:2001", name: "CRESTLINE FLEET 01 LIMITED" });
+    expect(fleet[59]).toMatchObject({ id: "ofac-sdn:2060", name: "CRESTLINE FLEET 60 LIMITED" });
+    expect(files["changes/2026-12-04.json"]).not.toContain("CRESTLINE");
+  });
+
   it("is deterministic", async () => {
     const a = await tempDir();
     const b = await tempDir();
