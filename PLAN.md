@@ -813,3 +813,165 @@ None of these changes a decision in §2.
 
    The UI's help page (Phase 3) should say that native-script search works best when the list itself has the native-script name.
 5. **`spike/`** can be deleted once Phase 3 or 4 no longer needs it for reference.
+
+## 16. Phase 3 results (measured 2026-12-21)
+
+**The site shell is built as §7.1 and §7.3 describe.** No decision in §2 changes. One point needs your decision before Phase 4: the `?q=` address and the privacy promise (§16.5, item 1).
+
+### 16.1 What was built
+
+| Piece | Where |
+|---|---|
+| Design tokens: colors, type, space, layout | `src/styles/tokens.css` |
+| Base styles: typography, links, focus, tables, callouts, print basics | `src/styles/global.css` |
+| Layout: skip link, header, main, footer | `src/layouts/BaseLayout.astro`, `src/components/{SiteHeader,SiteFooter,Logo}.astro` |
+| `<head>`: title, description, canonical, Open Graph / Twitter, icons, `theme-color`, referrer policy, inline theme script | `src/components/Head.astro` |
+| Theme switch (system / light / dark) | `src/components/ThemeToggle.astro` |
+| Site settings: name, nav, repo URL, refresh schedule, analytics switch | `src/site.config.ts` |
+| Build-time dataset info (snapshot meta + downloads meta) | `src/lib/site-data.ts` |
+| URL and display helpers | `src/lib/{url,format}.ts` |
+| Pages: placeholder home, About, How to search, Privacy, Data & downloads, one Data page per dataset, 404 | `src/pages/` |
+| `robots.txt`, `manifest.webmanifest` (endpoints), `sitemap-index.xml` (`@astrojs/sitemap`) | `src/pages/`, `astro.config.mjs` |
+| Copies each dataset's downloads into the build at `/data/<dataset>/` | `src/integrations/downloads.ts` |
+| Favicon (SVG), PNG icons, Open Graph card, rendered with headless Chromium | `site-public/`, `scripts/render-images.ts`, `scripts/images/og.html` |
+| Playwright + axe: 96 tests (48 per theme project) | `tests/e2e/` |
+| Contrast unit test for the design tokens | `tests/unit/contrast.test.ts` |
+| Page weight report, `pnpm bench:pages` | `tests/bench/page-weight.ts` |
+
+**Design choices within §7.3:**
+
+- **Fonts:** the system font stack. There is nothing to download, and every script the OS has fonts for renders.
+- **Accent:** blue, `#0b57a4` light and `#7db4f5` dark. Neutral grays otherwise; notices use a muted amber border.
+- **Themes:** each color token is written once as `light-dark(<light>, <dark>)`. `color-scheme` on `<html>` picks the half:
+  - no `data-theme`: `light dark`, so the system setting decides (this also works without JavaScript);
+  - `data-theme="light"` or `"dark"`: the saved choice.
+
+  A 12-line inline script in `<head>` reads `localStorage` (`sss-theme`) and sets `data-theme` and `theme-color` before `<body>` is parsed, so a saved theme never flashes. Choosing "System" removes the key. The switch is three buttons with `aria-pressed` in a labelled group. It syncs open tabs through the `storage` event, and it is hidden without JavaScript.
+- **Header on narrow screens:** the site name and theme switch share the first row; the nav gets the second row. No menu button, so no JavaScript is needed.
+
+**Data pages:**
+
+- `/data/` covers the file formats, the CSV conventions, how to open the CSVs in Excel (Windows: Data › From Text/CSV, File Origin 65001 UTF-8; Mac: File › Import, File origin Unicode (UTF-8)), LibreOffice, Google Sheets and code, plus updates and licenses.
+- `/data/ofac-sdn/` has the source, `dataAsOf`, counts per kind, `Last-Modified`, SHA-256, a downloads table with sizes and row counts, and a field reference built from `src/lib/downloads.ts` (the spec the exporter uses).
+
+**How to search** covers:
+
+- the Strong ≥ 90 / Possible 75–89 / Weak < 75 labels and the default threshold of 80;
+- field caps and penalties;
+- typos, word order, transliteration variants, punctuation and prefixes;
+- ID search: whole numbers, punctuation and case ignored, IMO numbers with or without "IMO", IDs under 4 characters not looked up;
+- native-script search, which works best when the list has the name in that script, with the three known limits (Korean romanization, consonant-only Arabic, kanji read as Chinese);
+- filters and limits.
+
+### 16.2 Measurements
+
+**Page weight** (`pnpm bench:pages`, live data, KiB, raw / gzip -6):
+
+| Page | HTML | CSS | JS | Total |
+|---|---|---|---|---|
+| `/` (placeholder) | 8.3 / 2.8 | 8.3 / 2.4 | 1.3 / 0.7 | **16.6 / 5.2** |
+| `/about/` | 9.9 / 3.5 | 8.3 / 2.4 | 1.3 / 0.7 | **18.2 / 5.9** |
+| `/help/` | 18.8 / 5.7 | 8.7 / 2.6 | 1.3 / 0.7 | **27.2 / 8.0** |
+| `/privacy/` | 9.3 / 3.3 | 8.3 / 2.4 | 1.3 / 0.7 | **17.7 / 5.7** |
+| `/data/` | 14.6 / 4.6 | 8.9 / 2.6 | 1.3 / 0.7 | **22.9 / 6.9** |
+| `/data/ofac-sdn/` | 27.8 / 5.3 | 9.2 / 2.7 | 1.3 / 0.7 | **36.1 / 7.6** |
+| `/404.html` | 8.7 / 2.9 | 8.8 / 2.6 | 1.3 / 0.7 | **17.0 / 5.3** |
+
+How to read the table:
+
+- **HTML** includes inline `<style>` and `<script>`. **CSS** and **JS** count inline and linked code. **Total** is the HTML plus the files it links, so nothing is counted twice.
+- **CSS:** one shared stylesheet, 8.3 KiB raw / 2.4 KiB gzip, cached after the first page. Page-specific styles under 4 KiB are inlined by Astro.
+- **JS:** all inline. That is the theme script in `<head>` and the theme switch, about 0.7 KiB gzipped together. No JavaScript files are loaded.
+- **Not counted:** images. Icons are 0.4 KB (SVG) and 0.9 KB (32 px PNG); the OG card is 63 KB and only crawlers fetch it.
+- **Build:** about 0.8 s for 7 pages. `dist/` is 39 MB, almost all of it the downloads (`entities.json` is 23 MB).
+
+**Accessibility** (axe-core via `@axe-core/playwright`, tags WCAG 2.0/2.1/2.2 A and AA plus best-practice):
+
+| Theme | Routes | Violations | Needs review | Rules passed per page |
+|---|---|---|---|---|
+| System light | 7 | **0** | 0 | 39–47 |
+| System dark | 7 | **0** | 0 | 39–47 |
+| Saved dark under system light | 7 | **0** | 0 | 39–47 |
+| Saved light under system dark | 7 | **0** | 0 | 39–47 |
+
+**Token contrast** (`tests/unit/contrast.test.ts`, light / dark):
+
+| Pair | Light | Dark |
+|---|---|---|
+| Text on background | 16.6 | 14.6 |
+| Muted text on surface | 6.3 | 7.4 |
+| Links on background / surface | 7.2 / 6.6 | 8.3 / 7.6 |
+| Button text on accent | 7.2 | 8.6 |
+| Control borders on surface (3:1 needed) | 3.5 | 4.4 |
+| Focus ring on background (3:1 needed) | 7.2 | 8.3 |
+
+**Tests:**
+
+- Playwright runs 96 tests in about 9 s.
+- 44 new unit tests; 255 unit tests pass in total, and the golden tests skip as before.
+- The no-flash test was checked against a deliberately broken inline script, and it fails as it should.
+- The whole CI sequence was also run locally against the fixture: `data:fixture` → `data:export` → `index:build` → `build` → `test:e2e`. It passes.
+
+### 16.3 Playwright and axe checks (§10 items for this phase)
+
+| §10 item | Test |
+|---|---|
+| Theme toggle persists, no flash of the wrong theme | `theme.spec.ts`: system default; choice applies, survives reload and navigation, updates `theme-color`; "System" clears it; keyboard; cross-tab sync; bad stored value ignored; `data-theme` already set when `<body>` is parsed |
+| 404 page | `site-files.spec.ts`: HTTP 404 at any depth, links absolute, search form submits `?q=` to the home page |
+| Works without JS on content pages | `no-js.spec.ts`: every route renders in the system theme, switch hidden, nav works, home points to downloads |
+| axe on every route template, both themes | `pages.spec.ts`: each route in the project's system theme and in the opposite saved theme |
+
+Also tested:
+
+- one `h1`, landmarks, meta tags, canonical / `noindex`;
+- the current nav item;
+- the skip link is the first tab stop and moves focus to main;
+- no sideways scroll at 320 px;
+- robots.txt, sitemap (pages in, 404 out), manifest and icons;
+- every download is served, and the CSV has no BOM and CRLF endings.
+
+**CI:** `ci.yml` now runs `pnpm data:export` before the build, installs Chromium, runs `pnpm test:e2e`, and uploads traces on failure. Its runtime on GitHub has not been measured yet.
+
+### 16.4 Differences from the plan
+
+None of these changes a decision in §2.
+
+1. **Nav:** no "Changes" link yet. Phase 5 adds it to `nav` in `src/site.config.ts` along with the pages.
+2. **OG image:** one site-wide card, rendered once by `scripts/render-images.ts` and committed (63 KB), not generated per page at build time. Per-entity cards would add a renderer dependency and about 20k images for little benefit.
+3. **Downloads are served next to the Data page**, at `/data/<dataset>/<file>`.
+   - The build needs `pnpm data:export` first. It fails with a clear message if the downloads are missing, or were built from a different snapshot (compared by `dataAsOf` and sha256).
+   - Phase 6's `deploy.yml` must run `data:export` before `astro build`.
+   - `$SSS_EXPORTS_DIR` overrides `data/exports/`.
+4. **Paths in the Astro build.** Vite bundles pipeline modules into `dist/.prerender/`, so `pipeline/paths.ts`'s `import.meta.url` paths point there.
+   - `resolveSnapshotDir()` now takes an optional data dir.
+   - Site code resolves `data/` from the working directory (the repo root).
+5. **`.gitignore`:** `data/` became `/data/`, because the old pattern also ignored `src/pages/data/`.
+6. **No-JS notices use a class, not `<noscript>`.** Chromium with scripting disabled (as Playwright does it) parses `<noscript>` as text. The notice has `.no-js-only` instead, hidden by the `.js` class the head script sets. Phase 4's "search needs JavaScript" notice should do the same.
+7. **New folders:** `scripts/` (image rendering) and `src/integrations/`. §8 does not list them.
+8. **Browser support:** `light-dark()` needs Chrome/Edge 123, Firefox 120 or Safari 17.5 (all 2024). Older browsers show default colors, which are still readable.
+
+### 16.5 Findings for later phases
+
+1. **Decision needed before Phase 4: `?q=` and "queries never leave the device".**
+   - §7.1 keeps the search in the query string (`/?q=…`). Typing and `history.replaceState` send nothing.
+   - But opening, reloading or sharing such an address sends the search words to GitHub Pages in the request, and GitHub may log it.
+   - GoatCounter strips the query, and the referrer policy (`strict-origin-when-cross-origin`, now set explicitly) keeps it from other sites.
+   - The Privacy page explains this caveat as things stand.
+   - The alternative is a fragment, `/#q=…`. Browsers never send fragments to the server, so the promise would hold without exceptions. The cost: the 404 form and any `?q=` links would need to point at `#q=` instead.
+   - **Your call; I have not changed it.**
+2. **robots.txt only works at a domain root.** Crawlers read `bwheel.github.io/robots.txt`, not `/SDN_Search/robots.txt`.
+   - It is still built, for a future custom domain (§12).
+   - At launch (Phase 7), submit `sitemap-index.xml` in Google Search Console and Bing Webmaster Tools. That needs your accounts.
+3. **Phase 4:** the How to search page already describes filters, the minimum score and URL state. Keep it in step with the real UI, and add the keyboard shortcuts (`/` focuses search, arrow keys move through results). The home page placeholder and its callout go away.
+4. **Phase 5:**
+   - add tombstone URLs to the sitemap filter in `astro.config.mjs` (they are `noindex`);
+   - pass `noindex` to `BaseLayout`;
+   - the 404 page already says removed entries keep a page.
+5. **Phase 6:**
+   - `deploy.yml` needs `data:export` before the build;
+   - the "checked every day at about 23:00 UTC" text (`site.refreshSchedule`) becomes true once `refresh.yml` runs.
+6. **Phase 7:**
+   - set `site.goatcounter` and check the Privacy wording against GoatCounter's actual behaviour;
+   - links to `blob/master/src/lib/schema.ts` and the repo work once `rewrite` is merged;
+   - the favicon and icons move with the rest of `site-public/` into `public/`.
+7. **`spike/`** is still unused by the site and can go in Phase 4.
