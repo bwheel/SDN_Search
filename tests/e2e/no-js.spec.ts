@@ -19,6 +19,9 @@ for (const route of ROUTES) {
 test("the home page points to the downloads when search cannot run", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByText("Search needs JavaScript")).toBeVisible();
+  // The search box, which cannot work, is not shown; the introduction is.
+  await expect(page.getByRole("search")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Lists included" })).toBeVisible();
   await page.getByRole("link", { name: "download the full lists" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data & downloads");
 });
