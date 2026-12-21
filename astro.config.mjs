@@ -1,5 +1,7 @@
 // @ts-check
+import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import downloads from "./src/integrations/downloads.ts";
 
 export default defineConfig({
   site: "https://bwheel.github.io",
@@ -10,4 +12,10 @@ export default defineConfig({
   // sql-wasm files out of the new build. In Phase 7, move this folder's
   // contents into `public/` and delete this option.
   publicDir: "./site-public",
+  integrations: [
+    // sitemap-index.xml: site pages now, live entity pages from Phase 5.
+    // Pages marked noindex (404, tombstones) must be filtered out here too.
+    sitemap({ filter: (page) => !/\/404\/?$/.test(page) }),
+    downloads(),
+  ],
 });
