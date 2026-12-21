@@ -220,8 +220,8 @@ The raw 111 MB XML is **not** committed. Its sha256 and `Last-Modified` are reco
 | `/` | Search: a one-line description, the search box, filters, results, "Data as of …", short "how it works" notes |
 | `/#q=…&kind=…&program=…&country=…&min=…` | Same page; the URL **fragment** holds the full search state (bookmarkable, back button works). A fragment is never sent to the server, so searches stay on the device even when a link is reloaded or shared (decision of 2026-12-21, §16.5.1; was `/?q=…`). Old `/?q=…` links are moved into the fragment on load. |
 | `/entity/ofac-sdn/<id>/` | Entity page (no JS needed). Tombstone if delisted. |
-| `/changes/` | Recent updates: date, +/−/~ counts per dataset |
-| `/changes/<date>/` | Details of one update, with links to entities and tombstones |
+| `/changes/` | Recent updates: date, +/−/~ counts per dataset; one page, a table per year (§18) |
+| `/changes/<date>/` | Details of one update, with links to entities and tombstones; indexed and in the sitemap (§18) |
 | `/changes/feed.xml` | RSS feed of updates |
 | `/data/` and `/data/<dataset>/` | Downloads, field reference, source, license, update schedule |
 | `/help/` | How to search: matching, scores, filters, examples, limitations |
@@ -239,8 +239,13 @@ The raw 111 MB XML is **not** committed. Its sha256 and `Last-Modified` are reco
   - Identity documents;
   - Addresses;
   - Personal details / vessel / aircraft facts;
-  - Related entities, as internal links;
-  - Remarks.
+  - Related entities, as internal links (plain text when not on the list);
+  - Entries that name this one: the reverse direction, worked out at build time (§18);
+  - Sanctions notes (secondary sanctions risk, directive dates and similar facts);
+  - Remarks;
+  - History: this entry's changes from the change logs (§18).
+
+  Websites and email addresses are plain text, never links (§18).
 - **Footer:** "Data as of …" and the standard disclaimer.
 - **Print stylesheet** so a page prints cleanly for records.
 
@@ -964,7 +969,7 @@ None of these changes a decision in §2.
    - It is still built, for a future custom domain (§12).
    - At launch (Phase 7), submit `sitemap-index.xml` in Google Search Console and Bing Webmaster Tools. That needs your accounts.
 3. **Phase 4:** the How to search page already describes filters, the minimum score and URL state. Keep it in step with the real UI, and add the keyboard shortcuts (`/` focuses search, arrow keys move through results). The home page placeholder and its callout go away.
-4. **Phase 5:**
+4. **Phase 5** (done, §18):
    - add tombstone URLs to the sitemap filter in `astro.config.mjs` (they are `noindex`);
    - pass `noindex` to `BaseLayout`;
    - the 404 page already says removed entries keep a page.
@@ -1094,9 +1099,115 @@ None of these changes a decision in §2.
 
 ### 17.5 Findings for later phases
 
-1. **Phase 5: entity URLs.** Results and the CSV link to `/entity/<dataset>/<sourceId>/`, with `dataset` and `sourceId` passed through `encodeURIComponent` (`entityPath()` in `src/search/ui/csv.ts`). The entity pages must use the same paths; until they exist the links 404, as expected. The E2E test clicks a result and checks the URL only.
-2. **"Show more" is not covered by E2E**: the fixture has 9 entities, and results come 50 at a time. A larger fixture (Phase 5 or 6) or a test-only page size would cover it.
+1. **Phase 5: entity URLs** (done, §18). Results and the CSV link to `/entity/<dataset>/<sourceId>/`, with `dataset` and `sourceId` passed through `encodeURIComponent` (`entityPath()` in `src/search/ui/csv.ts`). The entity pages must use the same paths; until they exist the links 404, as expected. The E2E test clicks a result and checks the URL only.
+2. **"Show more" is not covered by E2E** (done in Phase 5 with a bigger fixture, §18.1): the fixture has 9 entities, and results come 50 at a time. A larger fixture (Phase 5 or 6) or a test-only page size would cover it.
 3. **Phase 6: `deploy.yml`** must run `pnpm index:build` (as well as `data:export`) before `astro build`, against the same snapshot; otherwise the build stops with a clear message. CI already does this on the fixture.
 4. **Phase 7: GoatCounter** must count `location.pathname` only (its default includes the query string, which no longer holds searches, but should still be stripped as §7.4 says). It never sees the fragment.
 5. **Slow networks:** the first search on Slow 4G is still about 13 s (§17.3). If that needs to improve, the next lever is still the per-name display table in `summary.json` (§15.7.3), or Brotli if Pages ever serves it.
 6. **Downloads and CSV formulas:** the bulk CSV downloads do not neutralize formula-like cells, by design (they are data files); the search export does. If you want the same in the downloads, it is a one-line change in `csvField()`, at the cost of altering a few values.
+
+## 18. Phase 5 results (measured 2026-12-21)
+
+**Entity, tombstone and change pages are built as §7.1 and §7.2 describe.** No decision in §2 changes. The choices you made before the phase are in §18.1; the other differences from the plan are in §18.4.
+
+### 18.1 Decisions (asked 2026-12-21)
+
+| Question | Decision |
+|---|---|
+| OFAC records 9,325 of the 9,365 relationships between listed entries on one side only. Show the reverse direction? | **Yes.** Each page has "Related entries" (as recorded on the entry) and "Entries that name this one" (worked out at build time). The longest list in the live data is 142 rows (`ofac-sdn:4697`). |
+| Index the per-date change pages, which name removed entries? | **Index everything.** `/changes/` and `/changes/<date>/` are indexed and in the sitemap; only tombstones are `noindex`. |
+| RSS item contents | **Counts and names.** Title `OFAC SDN +12 −3 ~41 (December 18, 2026)`; content lists the names added, removed and changed, linked, cut at 50 per group with "and N more". |
+| Covering "Show more" in E2E | **A bigger fixture.** 60 generated organizations (`CRESTLINE FLEET 01 LIMITED` … `60`, ids 2001–2060, each owned by 1006) in both fixture versions, so the change log is unchanged. The fixture now has 69 entries. |
+| Websites and email addresses | **Plain text**, never links to a sanctioned party's site. |
+| Entry history from the change logs | **Yes**, a History section when the entry appears in a change log, each date linked to its page. |
+| Layout of `/changes/` as it grows | **One page**, a table per year, newest first. |
+
+### 18.2 What was built
+
+| Piece | Where |
+|---|---|
+| Entity route: a page per live entry and a tombstone per removed one, at the paths `entityPath()` builds | `src/pages/entity/[dataset]/[id].astro` |
+| Entity page, tombstone, facts and history components | `src/components/entity/` |
+| Their styles, in the shared stylesheet (§18.3) | `src/styles/entity.css` |
+| Build-time data: entities, tombstones, change logs, reverse relationships, histories, where an id leads | `src/lib/entity-data.ts` |
+| Pure helpers: reverse relationships, history, field and script names, fact groups, counts | `src/lib/entity-view.ts` |
+| Changes index, per-date pages, RSS feed (`@astrojs/rss`) | `src/pages/changes/`, `src/lib/feed.ts` |
+| Sitemap rules: tombstones left out, entity pages in their own chunk | `src/lib/sitemap.ts`, `astro.config.mjs` |
+| Fixture fragments repeated with numbered ids (`repeat` in `versions.json`) | `pipeline/datasets/ofac-sdn/fixture.ts`, `fixtures/entities/fleet.xml` |
+| `pnpm bench:pages` summarizes entity pages (median, p95, largest, total) | `tests/bench/page-weight.ts` |
+| Playwright: `entity.spec.ts`, `changes.spec.ts`, new routes in `ROUTES`, search → entity page, "Show more" | `tests/e2e/` |
+| Unit tests for the helpers, the feed and the sitemap rules | `tests/unit/entity-pages.test.ts`, `tests/unit/pipeline/fixture.test.ts` |
+
+**The entity page, top to bottom:**
+
+- **Header:** a link to the list's Data page, the name (`h1`), a kind badge in words, then list, programs, listing date, countries, sanction types, legal authorities and the entry id.
+- **"Official record on the OFAC Sanctions List Search"** as a button, with "This page is an independent copy of the publisher's data as of … Always verify a possible match on the official record." The adapter gains an optional `officialRecordName` for the button text.
+- **"Search for similar names"**, which opens `/#q=<name>` (shown only with JavaScript, which the search needs).
+- **Sections**, each only when it has data: Names and aliases (a table with type, script when any name is not Latin, and a "Weak alias" column when any alias is weak, with a line on what weak means); Identity documents and numbers (columns shown only when some row has them); Addresses, with other-script versions; Personal / Organization / Vessel / Aircraft details; Related entries; Entries that name this one; Sanctions notes; Remarks; History.
+- **Footer:** "Data as of …", the list, the disclaimer and the official record.
+- **Print:** site header controls, the button and the search link are hidden; the official record URL and the page's own URL are printed; rows and addresses do not split across pages.
+
+**Tombstones** show the name, "Removed from the … on <date>", a link to that date's change page (or to `/changes/` if there is none), a line that removal from this list says nothing about other lists, and the History section. No kind, programs or official-record link. `noindex`, no canonical URL, not in the sitemap.
+
+**Changes:** `/changes/` has the RSS link, the data dates and a table per year (date, list, added, removed, changed). With only a baseline snapshot, as the live data has today, it says "No changes recorded yet". `/changes/<date>/` lists, per list, the counts, both data dates, and the entries added, removed and changed (with the fields in words), each linked; previous / next update links. Links say "(since removed)" or "(since listed again)" when an entry's state has changed since. "Changes" is in the header nav, and How to search, About and Data link to it.
+
+**Sitemap:** `sitemap-index.xml` → `sitemap-pages-0.xml` (site and change pages) and `sitemap-entities-0.xml` (live entity pages). Tombstone paths are read from the snapshot when `astro.config.mjs` loads.
+
+### 18.3 Measurements
+
+**Build with live data** (19,635 entity pages, 7 site pages, 4 cores with `taskset` as in §13.5, Ryzen 5 5600X):
+
+| | Phase 0 spike (§13.5) | Phase 5 |
+|---|---|---|
+| Wall time | 8.5 s typical | **11.8–12.9 s** (7 runs) |
+| Peak RSS | ~610 MB | **528–557 MB** |
+| `dist/` | 82 MB (placeholder pages) | **266 MB** (19,676 files) |
+
+`dist/` holds 213 MB of entity pages, 39 MB of downloads and 14 MB of search index. The sitemap of entity pages is 1.57 MB with 19,635 URLs (the limit per file is 45,000; the plugin starts a second file past it).
+
+**Scoped styles on 20k pages.** The first build was 384 MB on disk, and an entity page 20.5 KB. A third of each page was Astro's scoped-style overhead: a `data-astro-cid-*` attribute on every element (~5 KB) and an inline `<style>` (~2.3 KB). The entity styles moved to `src/styles/entity.css`, bundled into the shared stylesheet (+1.5 KB raw / +0.3 KB gzipped for every page, cached once). The same entry is now 14.5 KB, and `dist/` 266 MB.
+
+**Page weight** (`pnpm bench:pages`, KiB, raw / gzip -6; HTML, CSS, JS and total as in §16.2):
+
+| Page | HTML | CSS | JS | Total |
+|---|---|---|---|---|
+| Entity, median (live) | 11.1 / 3.4 | 10.3 / 2.8 | 1.3 / 0.7 | **21.4 / 6.2** |
+| Entity, 95th percentile (live) | 12.2 / 3.8 | 10.3 / 2.8 | 1.3 / 0.7 | **22.5 / 6.6** |
+| Entity, largest (live, `ofac-sdn:18647`) | 27.7 / 7.9 | 10.3 / 2.8 | 1.3 / 0.7 | **38.0 / 10.7** |
+| Tombstone (fixture) | 8.0 / 2.7 | 10.3 / 2.8 | 1.3 / 0.7 | **18.3 / 5.5** |
+| `/changes/`, empty (live) | 8.4 / 2.8 | 10.5 / 2.9 | 1.3 / 0.7 | **18.7 / 5.6** |
+| `/changes/<date>/` (fixture) | 9.2 / 2.9 | 10.6 / 3.0 | 1.3 / 0.7 | **19.5 / 5.7** |
+| `/` (search) | 31.6 / 7.3 | 16.3 / 4.0 | 17.2 / 7.2 | **62.9 / 17.3** (61.0 / 16.9 in §17.3) |
+| Other site pages | +0.1–0.2 KiB (the Changes nav link; How to search +0.6 for its new paragraph) | +1.5 / +0.3 (shared CSS) | unchanged | |
+
+All 19,635 entity pages together: 212.5 MiB raw, 66.2 MiB gzipped. The RSS feed on the fixture is 1.6 KB.
+
+**Accessibility** (axe-core, WCAG 2.0/2.1/2.2 A and AA plus best-practice):
+
+| Where | Pages | Violations | Needs review | Rules passed |
+|---|---|---|---|---|
+| Live data, system light / dark, saved dark under light, saved light under dark | `/changes/` (empty) and 9 entity pages: a vessel, an aircraft, Arabic and Chinese names, weak aliases with many addresses, an off-list relationship, the longest page (18647), 7157, and the 142-row "named by" list (4697) | **0** | 0 | 39 (changes), 47 (entity) |
+| Fixture, in Playwright (CI) | entity, tombstone, `/changes/`, `/changes/<date>/` in both projects and with the opposite theme saved (via `ROUTES`), plus entities 1003–1006 in both themes | **0** | 0 | |
+
+**Tests:** 303 unit tests (289 in Phase 4; the golden gate passes on live data and skips on the fixture). Playwright runs 242 tests (121 per theme project, 170 in Phase 4) in about 22 s. The whole CI sequence (`data:fixture` → `data:export` → `index:build` → `build` → `test:e2e`) passes in a fresh clone of the branch.
+
+### 18.4 Differences from the plan, and choices within it
+
+None of these changes a decision in §2.
+
+1. **Sanctions facts are grouped apart.** Facts about the sanctions rather than the entry (secondary sanctions risk, "Additional sanctions information", directive and statute notes, "Transactions prohibited …") go under "Sanctions notes"; the rest under "Personal / Organization / Vessel / Aircraft details". The rule is one regular expression in `src/lib/entity-view.ts`.
+2. **Script names** come from `Intl.DisplayNames`, except Hans and Hant, which ICU calls just "Simplified" and "Traditional": the page says "Chinese (simplified)" and "Chinese (traditional)".
+3. **Entity styles are global, not scoped** (§18.3), with `entity-` class names.
+4. **Page data is not passed as props.** `getStaticPaths` passes only the id; the page looks the entity up in `getEntityData()`, which loads the snapshot once per build.
+5. **Tombstones for re-listed entries:** if one were left in `tombstones.json`, the live page wins, so a path is never built twice.
+6. **The feed** carries the 100 newest updates, with an `atom:link rel="self"`; items are dated midnight UTC of the change log's date.
+7. **CSV encoding (§14.4.1)** was already covered by Phase 3: the Data pages say how to open the CSVs as UTF-8 in Excel. Nothing more was done.
+8. **§8 layout:** `src/components/entity/` and `src/styles/entity.css` are new.
+
+### 18.5 Findings for later phases
+
+1. **Output size and the 1 GB Pages limit.** `dist/` is 266 MB for one list, so about four lists of this size would reach GitHub Pages' 1 GB limit (§12 assumed 82 MB per list from the spike). The site will not need it for v1, but before more datasets: the next savings are the shared page frame (the `<head>`, header and footer are 7.2 KB of a median 11.3 KB entity page; the header alone, with the theme switch's icons, is 3.6 KB), serving downloads from a release asset instead of the site, or not building entity pages for some lists.
+2. **Phase 6: `deploy.yml`** builds about 20k pages in roughly 12 s locally; on a runner expect under a minute. The upload artifact has ~19,700 files.
+3. **Phase 6: the first change log.** The live site will show "No changes recorded yet" until the first refresh after the baseline. That refresh's change page and feed item are the first real test of the Changes pages at scale; an update with thousands of changes renders every name on one page.
+4. **Phase 7: Search Console.** Submit `sitemap-index.xml` (§16.5.2); it now points at the two chunks.
+5. **Old entity links.** The old site had no entity pages, so no redirects are needed.
