@@ -22,8 +22,15 @@ export const EXPORTS_DIR = join(DATA_DIR, "exports");
 /**
  * The snapshot the build should use: $SSS_DATA_DIR if set, else data/live if
  * a refresh has run, else data/fixture.
+ *
+ * `dataDir` defaults to this repo's data/. The Astro build passes its own,
+ * because Vite bundles this module elsewhere and REPO_ROOT would be wrong.
  */
-export function resolveSnapshotDir(env: NodeJS.ProcessEnv = process.env): string {
+export function resolveSnapshotDir(
+  env: NodeJS.ProcessEnv = process.env,
+  dataDir: string = DATA_DIR,
+): string {
   if (env.SSS_DATA_DIR) return env.SSS_DATA_DIR;
-  return existsSync(join(LIVE_DIR, "datasets")) ? LIVE_DIR : FIXTURE_DIR;
+  const live = join(dataDir, "live");
+  return existsSync(join(live, "datasets")) ? live : join(dataDir, "fixture");
 }

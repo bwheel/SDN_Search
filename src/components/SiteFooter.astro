@@ -1,0 +1,76 @@
+---
+import { formatDate } from "../lib/format.ts";
+import { getDatasets } from "../lib/site-data.ts";
+import { url } from "../lib/url.ts";
+import { site } from "../site.config.ts";
+
+const datasets = await getDatasets();
+---
+
+<footer class="site-footer">
+  <div class="inner">
+    <p class="freshness">
+      {
+        datasets.map((d, i) => (
+          <>
+            {i > 0 && " · "}
+            <a href={url(`data/${d.id}/`)}>{d.shortTitle}</a> data as of{" "}
+            <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>
+          </>
+        ))
+      }. Checked for updates {site.refreshSchedule}.
+    </p>
+    <p class="disclaimer">
+      An independent project, not affiliated with OFAC, the U.S. Treasury or any government. Not legal
+      advice: always verify a possible match on the official source.
+    </p>
+    <nav aria-label="Footer" class="no-print">
+      <ul>
+        <li><a href={url("privacy/")}>Privacy</a></li>
+        <li><a href={url("data/")}>Data &amp; downloads</a></li>
+        <li><a href={url("about/")}>About</a></li>
+        <li><a href={site.repoUrl}>Source on GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--space-5) var(--gutter) var(--space-6);
+  }
+
+  p {
+    max-width: var(--measure);
+    margin-bottom: var(--space-2);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+  }
+
+  li + li {
+    margin-top: 0;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+</style>

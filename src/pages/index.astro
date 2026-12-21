@@ -1,18 +1,50 @@
 ---
-const title = "Super Sanctions Search";
+// Placeholder home page. Phase 4 replaces the body with the search UI.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatCount, formatDate } from "../lib/format.ts";
+import { getDatasets } from "../lib/site-data.ts";
+import { url } from "../lib/url.ts";
+import { site } from "../site.config.ts";
+
+const datasets = await getDatasets();
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <h1>{title}</h1>
-      <p>A free, private search of sanctions lists. Under construction.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout>
+  <h1>{site.name}</h1>
+  <p class="lead">
+    Search sanctions lists for people, companies, vessels and aircraft. Free, and private: your
+    searches run in your browser and never leave your device.
+  </p>
+
+  <noscript>
+    <div class="notice">
+      <p>
+        Search needs JavaScript. Without it you can still <a href={url("data/")}>download the full
+        lists</a> as CSV or JSON.
+      </p>
+    </div>
+  </noscript>
+
+  <div class="callout">
+    <p>The search box is being built. Until it arrives, the lists are available as downloads.</p>
+  </div>
+
+  <h2>Lists included</h2>
+  <ul>
+    {
+      datasets.map((d) => (
+        <li>
+          <a href={url(`data/${d.id}/`)}>{d.title}</a>: {formatCount(d.meta.entityCount)} entries, data
+          as of <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>.
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>How it works</h2>
+  <ul class="prose">
+    <li>Matching is fuzzy: typos, word order and spelling variants still find the name, with a score from 0 to 100. <a href={url("help/")}>How to search</a></li>
+    <li>The data comes from the official publishers and is checked for updates {site.refreshSchedule}. <a href={url("data/")}>Data &amp; downloads</a></li>
+    <li>This is not an official source. Always verify a match with the publisher. <a href={url("about/")}>About</a></li>
+  </ul>
+</BaseLayout>
