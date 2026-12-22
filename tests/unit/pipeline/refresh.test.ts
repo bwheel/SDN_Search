@@ -44,7 +44,12 @@ describe("runRefresh with local sources", () => {
     const v2 = await writeSource(dir, "v2.xml", await assembleFixture(V2, "2026-12-04"));
 
     const first = await refresh(out, v1, "2026-11-27");
-    expect(first).toMatchObject({ status: "baseline", dataAsOf: "2026-11-27", entityCount: 4 });
+    expect(first).toMatchObject({
+      status: "baseline",
+      dataAsOf: "2026-11-27",
+      entityCount: 4,
+      commitMessage: "ofac-sdn: baseline, data as of 2026-11-27 (4 entities)",
+    });
     expect(await readTombstones(out, "ofac-sdn")).toEqual([]);
 
     const second = await refresh(out, v2, "2026-12-04");
@@ -109,7 +114,41 @@ describe("runRefresh with local sources", () => {
     await refresh(out, v1, "2026-11-27");
     const again = await refresh(out, v1, "2026-11-28");
     expect(again.status).toBe("same-content");
+    expect(again.dataAsOf).toBe("2026-11-27");
+    // Nothing written, so nothing to commit.
+    expect(again.commitMessage).toBeUndefined();
     expect((await readMeta(out, "ofac-sdn"))?.lastChecked).toBe("2026-11-27T23:00:00.000Z");
+  });
+
+  it("records a republished source's new Last-Modified, with a commit message", async () => {
+    const dir = await tempDir();
+    const out = join(dir, "snapshot");
+    const v1 = await writeSource(dir, "v1.xml", await assembleFixture(V1, "2026-11-27"));
+    await refresh(out, v1, "2026-11-27");
+    const lastModified = "Mon, 30 Nov 2026 16:00:00 GMT";
+    const { sha256, bytes } = (await readMeta(out, "ofac-sdn")) as SourceMeta;
+    const republished = await runRefresh({
+      adapter: {
+        ...ofacSdn,
+        checkForUpdate: async () => ({
+          changed: true,
+          lastModified,
+          reason: "Last-Modified differs",
+        }),
+        fetch: async () => ({ path: v1, sha256, bytes, fetchedAt: "2026-11-30T23:00:00.000Z" }),
+      },
+      outDir: out,
+      now: () => new Date("2026-11-30T23:00:00Z"),
+    });
+    expect(republished).toMatchObject({
+      status: "same-content",
+      dataAsOf: "2026-11-27",
+      commitMessage: `ofac-sdn: data as of 2026-11-27 republished unchanged (Last-Modified ${lastModified})`,
+    });
+    expect(await readMeta(out, "ofac-sdn")).toMatchObject({
+      lastModified,
+      lastChecked: "2026-11-30T23:00:00.000Z",
+    });
   });
 
   it("drops a tombstone when an entity is listed again", async () => {

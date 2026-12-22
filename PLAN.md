@@ -1211,3 +1211,113 @@ None of these changes a decision in §2.
 3. **Phase 6: the first change log.** The live site will show "No changes recorded yet" until the first refresh after the baseline. That refresh's change page and feed item are the first real test of the Changes pages at scale; an update with thousands of changes renders every name on one page.
 4. **Phase 7: Search Console.** Submit `sitemap-index.xml` (§16.5.2); it now points at the two chunks.
 5. **Old entity links.** The old site had no entity pages, so no redirects are needed.
+
+## 19. Phase 6 results (measured 2026-12-21)
+
+**The automation is built as §4, §5.3–§5.4 and §9 describe.** No decision in §2 changes. The workflows have not run on GitHub yet: GitHub dispatches only workflows that are on the default branch (§19.6.1), so their first real runs come in Phase 7.
+
+### 19.1 Decisions (asked 2026-12-21)
+
+| Question | Decision |
+|---|---|
+| Issues were turned off on the repository, so a `refresh-failure` issue could not be opened | **Issues turned on**, and the `refresh-failure` label created. |
+| How `refresh.yml` and `deploy.yml` behave off `master` | **Dry run off `master`.** The refresh commits in the runner but never pushes to `data` and never touches issues; the deploy builds, smoke-tests and uploads the artifact but skips `deploy-pages`. |
+| OFAC republishes byte-identical XML under a new `Last-Modified` | **Commit, no deploy.** The new `Last-Modified` is committed to `data` so the next check stops at HEAD instead of downloading 111 MB again. |
+| The leftover `gh_pages` `/docs` Pages source | **Tried the API** (`PUT /pages` with `build_type=workflow`). GitHub accepted it (204) but kept the field; it is left alone until Phase 7 deletes `gh_pages`. |
+
+### 19.2 What was built
+
+| Piece | Where |
+|---|---|
+| The orphan `data` branch: the 2026-12-18 baseline from `pnpm data:refresh` (19,635 entities) and a README describing the branch. Pushed to origin. | `data` branch, commit `b1b26c8` |
+| Daily refresh: check → fetch → commit as `github-actions[bot]` → heartbeat → deploy → failure issue | `.github/workflows/refresh.yml` |
+| Deploy: code + `data` checkout, `data:export` and `index:build` on the same snapshot, timed build, size report, smoke test, `upload-pages-artifact` → `deploy-pages` | `.github/workflows/deploy.yml` |
+| Dependabot for npm and Actions, weekly and grouped | `.github/dependabot.yml` |
+| CI: golden search tests on a checkout of `data`, smoke test on the fixture | `.github/workflows/ci.yml` |
+| What to commit, the heartbeat, whether to deploy | `pipeline/ci/refresh-plan.ts` |
+| The failure issue's body | `pipeline/ci/failure-issue.ts` |
+| Site size per list against the 1 GB Pages limit, with build time and memory | `pipeline/ci/site-report.ts` |
+| Smoke E2E for any snapshot, `pnpm test:smoke` | `tests/smoke/`, `playwright.smoke.config.ts` |
+| 28 new unit tests (heartbeat age, summary handling, the plan CLI on a real git checkout, the issue body, the size report, refresh commit messages, the cron matching the site text) | `tests/unit/pipeline/ci.test.ts`, `tests/unit/pipeline/refresh.test.ts`, `tests/unit/toolchain.test.ts` |
+
+**How a refresh run goes** (`refresh.yml`):
+
+1. Check out the code and the `data` branch into `data/live`. Run `node pipeline/refresh.ts --out data/live` (plus `--force` from the `force` input). The JSON summary goes to `refresh.json` and the report to `refresh.log`; both are kept as an artifact for 30 days.
+2. `refresh-plan.ts` decides, from the summary and the checkout:
+   - **commit** when the refresh wrote anything. The message is the refresh's own `commitMessage` (§14.4.2): `ofac-sdn: data as of … (+N −N ~N)`, `ofac-sdn: baseline, …` or `ofac-sdn: data as of … republished unchanged (Last-Modified …)`. Several datasets get a subject line and one line each. It deploys only for `updated` and `baseline`.
+   - **heartbeat** when nothing was written and the branch's last commit is more than 45 days old: `lastChecked` in every `meta.json`, message `heartbeat: no data change in N days (checked …)`. No deploy.
+   - **none** otherwise.
+3. On `master`, push to `data` and call `deploy.yml` with the commit just pushed, so the site is built from exactly that snapshot.
+4. On failure of the refresh or the deploy, open an issue labelled `refresh-failure`, or comment on the open one. It gives the run link, each dataset's status and reason, failed sanity checks, up to 20 invalid entities, how to override with **force**, and the last 80 lines of the log. After the next successful run, open `refresh-failure` issues are closed with a comment.
+
+Concurrency: refresh runs are in the group `refresh`; `deploy.yml` is in `pages` (workflow level, never cancelled), whether it runs on its own or is called by the refresh.
+
+### 19.3 GitHub settings now
+
+- **Pages source:** already "GitHub Actions" (`build_type: workflow`) before this phase. The live site is still the 2025-09-16 deployment from `gh_pages`. Nothing was deployed.
+- **`github-pages` environment:** deployments are allowed from `master` and `gh_pages` only, a second guard against deploying from a branch. Remove `gh_pages` from it in Phase 7.
+- **Issues:** turned on; label `refresh-failure` exists.
+- **Branches:** `data` (orphan) and `phase-6` pushed.
+
+### 19.4 Measurements
+
+**First refresh into the `data` worktree** (Ryzen 5 5600X): 7.4 s wall, 697 MB peak RSS (HEAD 1.5 s, download 2.5 s, parse 3.0 s). `entities.ndjson` is byte-identical to the Phase 1 snapshot. OFAC had not published since 18 December. In a scratch clone, a scheduled-style run stopped at HEAD in 0.6 s (plan: none); a forced run produced `ofac-sdn: data as of 2026-12-18 (+0 −0 ~0)` as `github-actions[bot]` (plan: commit + deploy).
+
+**The deploy sequence locally** (live data, `taskset` 4 cores as in §13.5), with the size report `deploy.yml` prints:
+
+| | Phase 5 (§18.3) | Phase 6 |
+|---|---|---|
+| Pages built | 19,642 | 19,643 |
+| Astro build, wall | 11.8–12.9 s | **10.4 s** |
+| Peak RSS | 528–557 MB | **534 MB** |
+| Output | 266 MB (MiB, `du`) | **278.8 MB** (decimal; the same 266 MiB), **19,676 files** |
+
+| List | Entity pages | Pages size | Downloads | List total | Share of 1 GB |
+|---|---|---|---|---|---|
+| ofac-sdn | 19,635 | 222.8 MB | 40.0 MB | **262.8 MB** | **26.3 %** |
+| shared (site pages, search index 14.1 MB, assets) | | | | 16.0 MB | 1.6 % |
+
+The whole site is 27.9 % of the limit, leaving room for about two more lists of this size (§18.5.1). The report warns from 75 % and fails the deploy above 100 %. The Pages artifact excludes hidden files, so `dist/.prerender/` is not uploaded.
+
+**Smoke test:** 5 pass and 1 skips on live data (no tombstones in a baseline) in 4.1 s; 6 pass on the fixture in 2.4 s. Removing `search/manifest.json` from `dist/` fails it.
+
+**A large first change log (§18.5.3).** A fake previous snapshot (dated 2026-12-11), refreshed to the real 12-18 file with `--force`, gave **+1,511 −800 ~4,532**:
+
+| | Size | Notes |
+|---|---|---|
+| `changes/2026-12-18.json` | 964 KB | |
+| `/changes/2026-12-18/` | **1.27 MB raw / 124 KB gzip** | 6,860 list items, 18,320 DOM nodes |
+| `/changes/feed.xml` (one item) | 23 KB | 50 names per group, then "and 1461 more" / "and 750 more" / "and 4482 more" |
+| Build | 20,444 pages in 10.8 s, 576 MB peak | 800 more tombstone pages |
+
+The change page loads in 0.19 s on a desktop. With Slow 4G and 4× CPU throttling, the first paint comes at 0.56 s and the page is loaded at 1.29 s. axe finds 0 violations (it takes 21 s on this page). It renders correctly; see §19.6.4 for two presentation points.
+
+**Lint:** `actionlint` 1.7.12 with `shellcheck` 0.12 reports nothing in `ci.yml`, `deploy.yml` or `refresh.yml`. Its only finding is in the legacy `publish.yml` (`setup-python@v4` too old), which Phase 7 deletes.
+
+**Tests:** 331 unit tests (303 in Phase 5), with the golden gate run against the `data` worktree. Playwright: 242 E2E tests and 6 smoke tests on the fixture. The CI sequence passes locally.
+
+### 19.5 Differences from the plan, and choices within it
+
+None of these changes a decision in §2.
+
+1. **Cron `5 23 * * *`**, 23:05 UTC, a few minutes past the hour, when GitHub's scheduler is busiest. `site.refreshSchedule` ("every day at about 23:00 UTC") is now true. It is still a string, not a flag; a unit test keeps it and the cron in step.
+2. **Permissions:** as §9, plus `contents: read` for the jobs that check out code. `deploy.yml` sets `pages: write` and `id-token: write` on its deploy job only. The refresh's issue jobs have `issues: write`, and the deploy it calls has the deploy's permissions.
+3. **Refresh summary (`pipeline/refresh.ts`):** baseline and republished-unchanged refreshes now carry a `commitMessage`. A failed dataset is reported with status `failed` and `error`, not the initial `unchanged`.
+4. **A forced refresh of unchanged data** reports `updated` (+0 −0 ~0), commits the new `fetchedAt` and redeploys. That makes **force** the manual "rebuild and redeploy from fresh" path.
+5. **Failure issues** cover the refresh and the deploy it calls. A failed deploy on a push to `master` is a code problem and is left to GitHub's failed-run email.
+6. **Smoke test:** a separate Playwright config with one project (`pnpm test:smoke`). It picks its entries from the snapshot, so the same suite runs on live data in `deploy.yml` and on the fixture in CI.
+7. **Golden tests in CI** check out `data` into `data/golden`, which is gitignored, so Biome and the fixture build never see it. With `SSS_GOLDEN_DATA_DIR` set, the suite fails rather than skips if the checkout is not real data.
+8. **`data` branch layout (§5.3)** adds a README. `changes/` appears with the first change log; git does not keep empty folders.
+9. **Locally, `data/live` is a worktree of `data`** (`git worktree add data/live data`). The Phase 1 snapshot was moved to `data/scratch/`. Because `data/live` exists, a plain local `pnpm build` uses live data, so local E2E runs need `SSS_DATA_DIR=data/fixture` (or `data/scratch/fx-build.sh`).
+10. **Dependabot** holds back TypeScript majors (§13.6.5) and `@types/node` majors (the Node 26 pin).
+
+### 19.6 Not done, and findings for Phase 7
+
+1. **No dry run on GitHub, and no real-runner measurement (§13.6.6, §18.5.2).** `gh workflow run deploy.yml --ref phase-6` returns `HTTP 404: workflow deploy.yml not found on the default branch`. GitHub dispatches only workflows that exist on `master`. Both workflows were checked locally instead (§19.4). In Phase 7:
+   - the merge to `master` triggers `deploy.yml` (push to `master`): that is the first production deploy, and its "Site size" step gives the runner's build time, memory and file count;
+   - after that, `gh workflow run refresh.yml -f force=true` exercises the whole refresh path on `master`: commit, push, the deploy call and issue closing. Expect a `+0 −0 ~0` commit on `data` if OFAC has not published.
+2. **Scheduled runs and Dependabot start only once the files are on `master`** (Phase 7). Until then nothing runs on its own.
+3. **CI on the Phase 6 PR** is the first GitHub run of the golden tests against `data`.
+4. **The change page at scale** (from §19.4): names are listed in id order, not alphabetically, which makes 1,500 names hard to scan, and counts lack thousands separators ("1511 added"). Both are small changes in `src/pages/changes/[date].astro`; worth doing before the first real large update.
+5. **Phase 7 clean-up:** delete `publish.yml` with the rest of the legacy code; remove `gh_pages` from the `github-pages` environment's allowed branches when the branch is deleted. The leftover Pages `source` field should then go with it.
+6. **Branch protection** for `data`: none is set. The refresh pushes with `GITHUB_TOKEN`, so protecting `data` would need an exception for GitHub Actions. Optional.

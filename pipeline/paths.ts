@@ -6,7 +6,9 @@
 //   data/exports/   downloads built from a snapshot (pnpm data:export)
 //
 // A snapshot directory has the layout of the `data` branch (PLAN.md §5.3).
-// In Phase 6 the live snapshot is a worktree of that branch.
+// Locally, data/live is a worktree of that branch:
+//   git worktree add data/live data
+// The workflows check the branch out there too (refresh.yml, deploy.yml).
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";

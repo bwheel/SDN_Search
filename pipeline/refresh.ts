@@ -1,7 +1,8 @@
 // Refresh one dataset's snapshot (PLAN.md §5.4 steps 1–6):
 // check → fetch → parse → validate → sanity checks → diff → write.
 //
-// Committing to the `data` branch, deploying and failure issues are Phase 6.
+// Committing to the `data` branch, the heartbeat, deploying and failure issues
+// are .github/workflows/refresh.yml with pipeline/ci/ (PLAN.md §5.4, §9).
 //
 // CLI: node pipeline/refresh.ts [--dataset ofac-sdn] [--out data/live]
 //        [--source file.xml] [--force]
@@ -14,12 +15,14 @@ import { ENTITY_KINDS, Entity, type EntityKind, type SourceMeta } from "../src/l
 import { adapters, getAdapter } from "./datasets/registry.ts";
 import type { DatasetAdapter, RawSource } from "./datasets/types.ts";
 import {
+  baselineCommitMessage,
   byEntityId,
   commitMessage,
   diffCounts,
   diffEntities,
   isEmptyDiff,
   mergeChangeSets,
+  republishedCommitMessage,
   toChangeSet,
   updateTombstones,
 } from "./diff.ts";
@@ -63,7 +66,9 @@ export type RefreshStatus =
   /** First snapshot of this dataset: no diff, no change log. */
   | "baseline"
   /** New snapshot written, with a diff against the previous one. */
-  | "updated";
+  | "updated"
+  /** The refresh failed and wrote nothing; `error` says why (CLI only). */
+  | "failed";
 
 export interface ValidationFailure {
   id: string;
@@ -74,6 +79,8 @@ export interface RefreshSummary {
   dataset: string;
   status: RefreshStatus;
   reason: string;
+  /** Why the refresh failed, when `status` is "failed" (also in `reason`). */
+  error?: string;
   forced: boolean;
   dataAsOf?: string;
   previousDataAsOf?: string;
@@ -81,6 +88,10 @@ export interface RefreshSummary {
   kinds?: Record<EntityKind, number>;
   diff?: { added: number; removed: number; modified: number };
   changeLog?: string;
+  /**
+   * Set whenever the snapshot was written: for the `data` branch commit
+   * (PLAN.md §5.4 step 7). Absent when nothing was written.
+   */
   commitMessage?: string;
   sanity?: SanityResult;
   parseStats?: Record<string, number>;
@@ -168,8 +179,10 @@ export async function runRefresh(opts: RefreshOptions): Promise<RefreshSummary> 
   if (prevMeta && raw.sha256 === prevMeta.sha256 && !force) {
     // Same bytes under a new timestamp: remember the timestamp so the next
     // check can stop at HEAD, and stop here.
+    summary.dataAsOf = prevMeta.dataAsOf;
     if (lastModified && lastModified !== prevMeta.lastModified) {
       await writeMeta(outDir, { ...prevMeta, lastModified, lastChecked: now().toISOString() });
+      summary.commitMessage = republishedCommitMessage(adapter.id, prevMeta.dataAsOf, lastModified);
     }
     return done("same-content", "sha256 matches the previous snapshot");
   }
@@ -256,6 +269,7 @@ export async function runRefresh(opts: RefreshOptions): Promise<RefreshSummary> 
 
   if (!diff || !prevMeta) {
     await writeTombstones(outDir, adapter.id, await readTombstones(outDir, adapter.id));
+    summary.commitMessage = baselineCommitMessage(adapter.id, info.dataAsOf, entities.length);
     t.lap("write");
     return done("baseline", "no previous snapshot: wrote a baseline without a change log");
   }
@@ -350,11 +364,27 @@ async function main() {
       console.error(formatSummary(summary));
     } catch (error) {
       failed = true;
-      if (error instanceof RefreshError) {
-        summaries.push(error.summary);
-        console.error(formatSummary(error.summary));
-      }
-      console.error(`[${adapter.id}] FAILED: ${(error as Error).message}`);
+      const message = (error as Error).message;
+      // A RefreshError carries what was learnt before it (sanity checks,
+      // validation failures); anything else (network, disk) only its message.
+      const summary: RefreshSummary =
+        error instanceof RefreshError
+          ? error.summary
+          : {
+              dataset: adapter.id,
+              status: "failed",
+              reason: message,
+              forced: false,
+              warnings: [],
+              timingsMs: {},
+              peakRssMB: peakRssMB(),
+            };
+      summary.status = "failed";
+      summary.reason = message;
+      summary.error = message;
+      summaries.push(summary);
+      console.error(formatSummary(summary));
+      console.error(`[${adapter.id}] FAILED: ${message}`);
     }
   }
   console.log(JSON.stringify({ outDir, datasets: summaries }, null, 2));

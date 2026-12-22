@@ -7,7 +7,10 @@ export const site = {
   description:
     "Free, private search of the OFAC SDN sanctions list. Fuzzy name matching, ID numbers and addresses, updated daily. Searches never leave your device.",
   repoUrl: "https://github.com/bwheel/SDN_Search",
-  /** When the refresh job checks for new data (PLAN.md §9). */
+  /**
+   * When the refresh job checks for new data (PLAN.md §9): the cron in
+   * .github/workflows/refresh.yml (tests/unit/toolchain.test.ts keeps them in step).
+   */
   refreshSchedule: "every day at about 23:00 UTC",
   /**
    * GoatCounter site code, e.g. "sss" for sss.goatcounter.com. Unset until
