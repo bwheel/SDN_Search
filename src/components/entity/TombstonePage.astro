@@ -1,0 +1,59 @@
+---
+// A removed entry (PLAN.md §2): the name, the removal date and a link to the
+// change log, nothing else. Kept out of search engines (noindex, and left out
+// of the sitemap in astro.config.mjs) so delisted names drift out of them.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { changeDates, type EntityData } from "../../lib/entity-data.ts";
+import { formatDate } from "../../lib/format.ts";
+import type { Tombstone } from "../../lib/schema.ts";
+import { url } from "../../lib/url.ts";
+import History from "./History.astro";
+
+interface Props {
+  tombstone: Tombstone;
+  data: EntityData;
+}
+
+const { tombstone: t, data } = Astro.props;
+const datasetId = t.id.split(":")[0] ?? "";
+const dataset = data.datasets.get(datasetId);
+if (!dataset) throw new Error(`${t.id}: dataset ${datasetId} is not enabled`);
+const listName = `${dataset.shortTitle} list`;
+const hasLog = changeDates(data).has(t.removedOn);
+const history = data.history.get(t.id) ?? [];
+---
+
+<BaseLayout
+  title={`${t.name} (removed)`}
+  description={`${t.name} was removed from the ${dataset.title} on ${formatDate(t.removedOn)}.`}
+  noindex
+>
+  <p class="breadcrumb"><a href={url(`data/${dataset.id}/`)}>{listName}</a></p>
+  <h1 dir="auto">{t.name}</h1>
+  <div class="notice">
+    <p>
+      <strong>Removed from the {dataset.title}</strong> on{" "}
+      <time datetime={t.removedOn}>{formatDate(t.removedOn)}</time>.
+    </p>
+    <p>
+      This site keeps no other details of removed entries.{" "}
+      {
+        hasLog ? (
+          <>
+            See the <a href={url(`changes/${t.removedOn}/`)}>changes of {formatDate(t.removedOn)}</a>.
+          </>
+        ) : (
+          <>
+            See <a href={url("changes/")}>recent changes</a>.
+          </>
+        )
+      }
+    </p>
+    <p>
+      Removal from this list does not mean an entry appears on no other list. Check the publisher's
+      own sources before relying on it.
+    </p>
+  </div>
+
+  <History events={history} listName={listName} />
+</BaseLayout>

@@ -1,0 +1,207 @@
+name: Refresh data
+
+# Checks the sanctions lists for new data and, when there is some, commits the
+# new snapshot to the `data` branch and deploys the site (PLAN.md §4, §5.4, §9).
+#
+# - Commits to `data` as github-actions[bot], with the refresh's own message
+#   (`ofac-sdn: data as of 2026-12-18 (+12 −3 ~41)`).
+# - When nothing changed for more than 45 days, commits a heartbeat so GitHub
+#   keeps this schedule enabled.
+# - Calls deploy.yml directly: pushes made with GITHUB_TOKEN start no other
+#   workflow, and the `data` branch has none.
+# - Opens or updates a `refresh-failure` issue when the refresh or the deploy
+#   fails, and closes it after the next success.
+#
+# Off master (a workflow_dispatch on another branch) it is a dry run: it
+# commits in the runner only, never pushes or touches issues, and the deploy
+# builds and smoke-tests the current `data` branch without deploying.
+
+on:
+  schedule:
+    # About 23:00 UTC, after the US business day. The site says so:
+    # site.refreshSchedule in src/site.config.ts.
+    - cron: "5 23 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Re-process the source even if unchanged, and accept failed sanity checks
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One refresh at a time; a refresh in progress is never cancelled.
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Check, fetch and commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+      data-ref: ${{ steps.push.outputs.data-ref }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the data branch
+        uses: actions/checkout@v7
+        with:
+          ref: data
+          path: data/live
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # §5.4 steps 1–6. The JSON summary goes to refresh.json, the report to
+      # refresh.log; both are kept as an artifact and feed the failure issue.
+      - name: Refresh
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=(--out data/live)
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          set +e
+          node pipeline/refresh.ts "${args[@]}" > refresh.json 2> refresh.log
+          status=$?
+          set -e
+          cat refresh.log
+          exit "$status"
+
+      - name: Plan the data commit
+        id: plan
+        run: >
+          node pipeline/ci/refresh-plan.ts --report refresh.json --data-dir data/live
+          --message-file data-commit.txt
+
+      - name: Commit to the data branch
+        if: steps.plan.outputs.action != 'none'
+        working-directory: data/live
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet --file ../../data-commit.txt
+          git show --stat --format='%h %an <%ae>%n%n%B' HEAD
+
+      - name: Push
+        id: push
+        working-directory: data/live
+        env:
+          ACTION: ${{ steps.plan.outputs.action }}
+          LIVE: ${{ github.ref == 'refs/heads/master' }}
+        run: |
+          if [ "$LIVE" = "true" ]; then
+            if [ "$ACTION" != "none" ]; then git push origin HEAD:refs/heads/data; fi
+            # Deploy exactly the commit just pushed.
+            echo "data-ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Dry run on ${GITHUB_REF_NAME}: the data commit was not pushed."
+            echo "**Dry run** on \`${GITHUB_REF_NAME}\`: not pushed to \`data\`." >> "$GITHUB_STEP_SUMMARY"
+            # The deploy dry run builds the data branch as it is.
+            echo "data-ref=data" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the refresh report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-report
+          path: |
+            refresh.json
+            refresh.log
+            data-commit.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+  deploy:
+    name: Deploy
+    needs: refresh
+    if: needs.refresh.outputs.deploy == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      data-ref: ${{ needs.refresh.outputs.data-ref }}
+
+  open-issue:
+    name: Open or update the failure issue
+    needs: [refresh, deploy]
+    # Live runs only; a cancelled run is not a failure.
+    if: >
+      !cancelled() && github.ref == 'refs/heads/master' &&
+      (needs.refresh.result == 'failure' || needs.deploy.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      REFRESH_RESULT: ${{ needs.refresh.result }}
+      DEPLOY_RESULT: ${{ needs.deploy.result }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Absent if the refresh job failed before it could upload it.
+      - name: Fetch the refresh report
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: refresh-report
+          path: report
+      - name: Open or update the issue
+        run: |
+          node pipeline/ci/failure-issue.ts --run-url "$RUN_URL" \
+            --refresh "$REFRESH_RESULT" --deploy "$DEPLOY_RESULT" \
+            --report report/refresh.json --log report/refresh.log > issue.md
+          number=$(gh issue list --label refresh-failure --state open --limit 1 \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file issue.md
+          else
+            gh issue create --title "Data refresh failed" --label refresh-failure --body-file issue.md
+          fi
+
+  close-issue:
+    name: Close the failure issue
+    needs: [refresh, deploy]
+    if: >
+      !cancelled() && github.ref == 'refs/heads/master' &&
+      needs.refresh.result == 'success' &&
+      (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Close open refresh-failure issues
+        run: |
+          for number in $(gh issue list --label refresh-failure --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "The refresh succeeded again: $RUN_URL"
+          done

@@ -1,0 +1,128 @@
+/*
+ * Entity and tombstone pages (src/components/entity/). In the shared stylesheet
+ * rather than scoped: Astro's scoped styles add an attribute to every element
+ * and an inline <style> to every page, about 7 KB on each of ~20k pages.
+ * Class names are prefixed to keep them apart from other pages.
+ */
+
+.entity-head {
+  margin-bottom: var(--space-6);
+}
+
+.entity-head h1 {
+  margin-bottom: var(--space-2);
+}
+
+.entity-kind {
+  margin-bottom: var(--space-4);
+}
+
+.entity-badge {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.entity-plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.entity-verify {
+  max-width: var(--measure);
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.entity-verify p {
+  margin-bottom: var(--space-2);
+}
+
+.entity-number {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}
+
+.entity-addresses {
+  list-style: none;
+  padding: 0;
+  max-width: var(--measure);
+}
+
+.entity-addresses li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.entity-addresses li + li {
+  margin-top: 0;
+}
+
+.entity-translation {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.entity-history {
+  max-width: var(--measure);
+}
+
+.entity-foot {
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  max-width: var(--measure);
+}
+
+@media print {
+  .entity-head {
+    margin-bottom: var(--space-4);
+  }
+
+  .entity-official {
+    display: none;
+  }
+
+  .entity-badge {
+    border-color: #000;
+    background: none;
+  }
+
+  .entity h2 {
+    break-after: avoid;
+  }
+
+  .entity tr,
+  .entity-addresses li {
+    break-inside: avoid;
+  }
+
+  .entity-foot {
+    margin-top: var(--space-5);
+  }
+
+  .entity-foot .print-only {
+    overflow-wrap: anywhere;
+  }
+}
+
+.entity-values {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.entity-values li + li {
+  margin-top: var(--space-1);
+}
+
+.entity-value {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hand-made fixture in the shape of OFAC's SDN_ENHANCED.XML. All entities are
+  fictional. pipeline/datasets/ofac-sdn/fixture.ts fills in the dataAsOf placeholder and
+  replaces the ENTITIES marker with fragments from entities/.
+-->
+<sanctionsData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/ENHANCED_XML">
+  <publicationInfo>
+    <dataAsOf>{{dataAsOf}}T00:00:00-05:00</dataAsOf>
+    <filters>
+      <sanctionsLists>
+        <sanctionsList refId="1550">SDN List</sanctionsList>
+      </sanctionsLists>
+    </filters>
+  </publicationInfo>
+  <referenceValues>
+    <referenceValue refId="1400">
+      <type>ALIAS TYPE</type>
+      <value>A.K.A.</value>
+    </referenceValue>
+    <referenceValue refId="1401">
+      <type>ALIAS TYPE</type>
+      <value>F.K.A.</value>
+    </referenceValue>
+    <referenceValue refId="1402">
+      <type>ALIAS TYPE</type>
+      <value>N.K.A.</value>
+    </referenceValue>
+    <referenceValue refId="11064">
+      <type>COUNTRY</type>
+      <value>China</value>
+      <isoCode>CN</isoCode>
+    </referenceValue>
+    <referenceValue refId="11073">
+      <type>COUNTRY</type>
+      <value>Cuba</value>
+      <isoCode>CU</isoCode>
+    </referenceValue>
+    <referenceValue refId="11109">
+      <type>COUNTRY</type>
+      <value>Iran</value>
+      <isoCode>IR</isoCode>
+    </referenceValue>
+    <referenceValue refId="11120">
+      <type>COUNTRY</type>
+      <value>Korea, North</value>
+      <isoCode>KP</isoCode>
+    </referenceValue>
+    <referenceValue refId="11126">
+      <type>COUNTRY</type>
+      <value>Lebanon</value>
+      <isoCode>LB</isoCode>
+    </referenceValue>
+    <referenceValue refId="11171">
+      <type>COUNTRY</type>
+      <value>Russia</value>
+      <isoCode>RU</isoCode>
+    </referenceValue>
+    <referenceValue refId="11197">
+      <type>COUNTRY</type>
+      <value>Syria</value>
+      <isoCode>SY</isoCode>
+    </referenceValue>
+    <referenceValue refId="11208">
+      <type>COUNTRY</type>
+      <value>United Arab Emirates</value>
+      <isoCode>AE</isoCode>
+    </referenceValue>
+    <referenceValue refId="11234">
+      <type>COUNTRY</type>
+      <value>Hong Kong</value>
+      <isoCode>HK</isoCode>
+    </referenceValue>
+    <referenceValue refId="11253">
+      <type>COUNTRY</type>
+      <value>undetermined</value>
+    </referenceValue>
+    <referenceValue refId="11260">
+      <type>COUNTRY</type>
+      <value>Kosovo</value>
+    </referenceValue>
+    <referenceValue refId="91526">
+      <type>Gender</type>
+      <value>Male</value>
+    </referenceValue>
+    <referenceValue refId="20122">
+      <type>SCRIPT</type>
+      <value>Latin</value>
+    </referenceValue>
+  </referenceValues>
+  <featureTypes>
+    <featureType featureTypeId="8">
+      <type>Birthdate</type>
+      <detailType refId="1430">DATE</detailType>
+      <publishExclude>false</publishExclude>
+    </featureType>
+    <featureType featureTypeId="9">
+      <type>Place of Birth</type>
+      <detailType refId="1432">TEXT</detailType>
+      <publishExclude>false</publishExclude>
+    </featureType>
+    <featureType featureTypeId="10">
+      <type>Nationality Country</type>
+      <detailType refId="1433">COUNTRY</detailType>
+      <publishExclude>false</publishExclude>
+    </featureType>
+    <featureType featureTypeId="3">
+      <type>Vessel Flag</type>
+      <detailType refId="1432">TEXT</detailType>
+      <publishExclude>false</publishExclude>
+    </featureType>
+    <featureType featureTypeId="344">
+      <type>Digital Currency Address - XBT</type>
+      <detailType refId="1432">TEXT</detailType>
+      <publishExclude>false</publishExclude>
+    </featureType>
+  </featureTypes>
+  <entities>
+<!-- ENTITIES -->
+  </entities>
+</sanctionsData>

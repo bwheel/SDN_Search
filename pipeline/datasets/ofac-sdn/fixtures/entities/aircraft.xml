@@ -1,0 +1,106 @@
+    <!-- Aircraft: MSN, construction number, tail numbers, a year-only manufacture date,
+         nationality of registration. -->
+    <entity id="1004">
+      <generalInfo>
+        <identityId>9004</identityId>
+        <entityType refId="91120">Aircraft</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9004" datePublished="2012-09-19">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="211" id="9105">SDGT</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9204">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities>
+        <legalAuthority refId="1828" id="9303">Executive Order 13224 (Terrorism)</legalAuthority>
+      </legalAuthorities>
+      <names>
+        <name id="53001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="63001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedLastName>EP-XMP</formattedLastName>
+              <formattedFullName>EP-XMP</formattedFullName>
+              <nameParts>
+                <namePart id="73001">
+                  <type refId="1524">Aircraft Name</type>
+                  <value>EP-XMP</value>
+                </namePart>
+              </nameParts>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses />
+      <features>
+        <feature id="90301">
+          <type featureTypeId="44">Aircraft Construction Number (also called L/N or S/N or F/N)</type>
+          <versionId>301</versionId>
+          <value>9001</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90302">
+          <type featureTypeId="50">Aircraft Manufacturer's Serial Number (MSN)</type>
+          <versionId>302</versionId>
+          <value>1013400001</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90303">
+          <type featureTypeId="45">Aircraft Manufacture Date</type>
+          <versionId>303</versionId>
+          <value>1991</value>
+          <valueDate id="91301">
+            <fromDateBegin>1991-01-01</fromDateBegin>
+            <fromDateEnd>1991-01-01</fromDateEnd>
+            <toDateBegin>1991-12-31</toDateBegin>
+            <toDateEnd>1991-12-31</toDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>false</isDateRange>
+          </valueDate>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90304">
+          <type featureTypeId="47">Aircraft Model</type>
+          <versionId>304</versionId>
+          <value>IL-76TD</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90305">
+          <type featureTypeId="48">Aircraft Operator</type>
+          <versionId>305</versionId>
+          <value>EXAMPLE AIR</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90306">
+          <type featureTypeId="64">Aircraft Tail Number</type>
+          <versionId>306</versionId>
+          <value>EP-XMP</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90307">
+          <type featureTypeId="65">Previous Aircraft Tail Number</type>
+          <versionId>307</versionId>
+          <value>UR-XMP</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90308">
+          <type featureTypeId="365">Nationality of Registration</type>
+          <versionId>308</versionId>
+          <value>Iran</value>
+          <valueRefId>11109</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+      </features>
+      <relationships>
+        <relationship id="97301">
+          <type refId="15003">Owned or Controlled By</type>
+          <relatedEntity entityId="1002">EXAMPLE TRADING COMPANY LLC</relatedEntity>
+        </relationship>
+      </relationships>
+    </entity>

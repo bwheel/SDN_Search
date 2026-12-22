@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, unit tests, build, E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Biome
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      # The golden search tests (tests/golden/) need real data: the snapshot
+      # on the `data` branch (PLAN.md §15.6.9). data/ is gitignored, so Biome
+      # and the fixture build never see it.
+      - name: Check out the data branch (golden search tests)
+        uses: actions/checkout@v7
+        with:
+          ref: data
+          path: data/golden
+          persist-credentials: false
+      - name: Unit and golden tests
+        run: pnpm test
+        env:
+          SSS_GOLDEN_DATA_DIR: ${{ github.workspace }}/data/golden
+      # The build uses the committed fixture, never live data (PLAN.md §9).
+      - name: Fixture data
+        run: pnpm data:fixture
+      - name: Downloads
+        run: pnpm data:export
+      - name: Search index
+        run: pnpm index:build
+      - name: Build
+        run: pnpm build
+      # E2E + axe against the built site, in the light and dark projects.
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright + axe (light & dark)
+        run: pnpm test:e2e
+      # deploy.yml's smoke test, here on the fixture, so it keeps working.
+      - name: Smoke test
+        run: pnpm test:smoke
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

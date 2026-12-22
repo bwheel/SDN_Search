@@ -1,0 +1,62 @@
+---
+// The search page (PLAN.md §7.1 "/"). The search state lives in the URL
+// fragment (#q=…&kind=…), never the query string: see src/search/ui/state.ts.
+import SearchApp from "../components/SearchApp.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatCount, formatDate } from "../lib/format.ts";
+import { getDatasets } from "../lib/site-data.ts";
+import { url } from "../lib/url.ts";
+import { site } from "../site.config.ts";
+
+const datasets = await getDatasets();
+---
+
+<BaseLayout>
+  <h1>{site.name}</h1>
+  <p class="lead">
+    Search sanctions lists for people, companies, vessels and aircraft. Free, and private: your
+    searches run in your browser and never leave your device.
+  </p>
+
+  {/* Shown only without JavaScript (.no-js-only), instead of <noscript>,
+       which some engines parse as text when scripting is merely disabled. */}
+  <div class="notice no-js-only">
+    <p>
+      Search needs JavaScript. Without it you can still <a href={url("data/")}>download the full
+      lists</a> as CSV or JSON.
+    </p>
+  </div>
+
+  <SearchApp />
+
+  {/* Hidden by the search page script while a search is shown. */}
+  <div id="search-intro" class="intro">
+    <h2>Lists included</h2>
+    <ul>
+      {
+        datasets.map((d) => (
+          <li>
+            <a href={url(`data/${d.id}/`)}>{d.title}</a>: {formatCount(d.meta.entityCount)} entries, data
+            as of <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>.
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2>How it works</h2>
+    <ul class="prose">
+      <li>Matching is fuzzy: typos, word order and spelling variants still find the name, with a score from 0 to 100. <a href={url("help/")}>How to search</a></li>
+      <li>Searches run on your device. They are kept only in the page address, after the <code>#</code>, which browsers never send to a server, so bookmarked and shared searches stay private too. <a href={url("privacy/")}>Privacy</a></li>
+      <li>The data comes from the official publishers and is checked for updates {site.refreshSchedule}. <a href={url("data/")}>Data &amp; downloads</a></li>
+      <li>This is not an official source. Always verify a match with the publisher. <a href={url("about/")}>About</a></li>
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  @media print {
+    .lead {
+      display: none;
+    }
+  }
+</style>

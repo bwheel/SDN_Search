@@ -1,0 +1,199 @@
+    <!-- Organization: two addresses (one with an Arabic translation), SWIFT/BIC and wallet
+         identifiers, a registration document marked not valid, LOOKUP features. -->
+    <entity id="1002">
+      <generalInfo>
+        <identityId>9002</identityId>
+        <entityType refId="601">Entity</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9002" datePublished="2018-11-05">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="205" id="9103">IRAN</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9202">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities>
+        <legalAuthority refId="1840" id="9302">Executive Order 13846 (Iran)</legalAuthority>
+      </legalAuthorities>
+      <names>
+        <name id="51001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="61001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedLastName>EXAMPLE TRADING COMPANY LLC</formattedLastName>
+              <formattedFullName>EXAMPLE TRADING COMPANY LLC</formattedFullName>
+              <nameParts>
+                <namePart id="71001">
+                  <type refId="1525">Entity Name</type>
+                  <value>EXAMPLE TRADING COMPANY LLC</value>
+                </namePart>
+              </nameParts>
+            </translation>
+          </translations>
+        </name>
+        <name id="51002">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1400">A.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="61002">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedLastName>EXTRACO</formattedLastName>
+              <formattedFullName>EXTRACO</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+        <name id="51003">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1401">F.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="61003">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedLastName>EXAMPLE IMPORT &amp; EXPORT CO.</formattedLastName>
+              <formattedFullName>EXAMPLE IMPORT &amp; EXPORT CO.</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80003">
+          <country refId="11171">Russia</country>
+          <translations>
+            <translation id="81003">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82006">
+                  <type refId="1451">ADDRESS1</type>
+                  <value>7 Sample Lane, Office "B"</value>
+                </addressPart>
+                <addressPart id="82007">
+                  <type refId="1454">CITY</type>
+                  <value>Moscow</value>
+                </addressPart>
+                <addressPart id="82008">
+                  <type refId="1455">STATE/PROVINCE</type>
+                  <value>Moscow Oblast</value>
+                </addressPart>
+                <addressPart id="82009">
+                  <type refId="1456">POSTAL CODE</type>
+                  <value>123456</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+        <address id="80002">
+          <country refId="11208">United Arab Emirates</country>
+          <translations>
+            <translation id="81002">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82003">
+                  <type refId="1451">ADDRESS1</type>
+                  <value>Office 1204, Example Tower</value>
+                </addressPart>
+                <addressPart id="82004">
+                  <type refId="1452">ADDRESS2</type>
+                  <value>Sheikh Zayed Road</value>
+                </addressPart>
+                <addressPart id="82005">
+                  <type refId="1454">CITY</type>
+                  <value>Dubai</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+            <translation id="81004">
+              <isPrimary>false</isPrimary>
+              <script refId="20100">Arabic</script>
+              <addressParts>
+                <addressPart id="82010">
+                  <type refId="1451">ADDRESS1</type>
+                  <value>مكتب 1204، برج المثال</value>
+                </addressPart>
+                <addressPart id="82011">
+                  <type refId="1454">CITY</type>
+                  <value>دبي</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+      <features>
+        <feature id="90101">
+          <type featureTypeId="646">Organization Established Date</type>
+          <versionId>101</versionId>
+          <value>01 May 2009</value>
+          <valueDate id="91101">
+            <fromDateBegin>2009-05-01</fromDateBegin>
+            <fromDateEnd>2009-05-01</fromDateEnd>
+            <toDateBegin>2009-05-01</toDateBegin>
+            <toDateEnd>2009-05-01</toDateEnd>
+            <isApproximate>false</isApproximate>
+            <isDateRange>false</isDateRange>
+          </valueDate>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90102">
+          <type featureTypeId="364">Organization Type:</type>
+          <versionId>102</versionId>
+          <value>Wholesale trade</value>
+          <valueRefId>92001</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90103">
+          <type featureTypeId="14">Website</type>
+          <versionId>103</versionId>
+          <value>www.example-trading.test</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90104">
+          <type featureTypeId="13">SWIFT/BIC</type>
+          <versionId>104</versionId>
+          <value>EXTR AE DX</value>
+          <isPrimary>true</isPrimary>
+        </feature>
+        <feature id="90105">
+          <type featureTypeId="344">Digital Currency Address - XBT</type>
+          <versionId>105</versionId>
+          <value>1ExampleWa11etAddressForTests0001</value>
+          <isPrimary>true</isPrimary>
+          <comments>This address is associated with only one fork: BCH.</comments>
+        </feature>
+        <feature id="90106">
+          <type featureTypeId="504">Secondary sanctions risk:</type>
+          <versionId>106</versionId>
+          <value>section 1(b) of Executive Order 13224, as amended by Executive Order 13886</value>
+          <valueRefId>92084</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+      </features>
+      <identityDocuments>
+        <identityDocument id="95101">
+          <type refId="1581">Business Registration Document #</type>
+          <name nameId="51001" nameTranslationId="61001">EXAMPLE TRADING COMPANY LLC</name>
+          <documentNumber>BR-0042</documentNumber>
+          <isValid>false</isValid>
+          <issuingAuthority>Dubai Chamber of Commerce</issuingAuthority>
+          <issuingLocation>Dubai</issuingLocation>
+          <issuingCountry refId="11208">United Arab Emirates</issuingCountry>
+          <comments>Expired</comments>
+        </identityDocument>
+      </identityDocuments>
+      <relationships>
+        <relationship id="97101">
+          <type refId="15000">Associate Of</type>
+          <relatedEntity entityId="1001">SAMPLE, Johnathan Quincy</relatedEntity>
+        </relationship>
+      </relationships>
+    </entity>

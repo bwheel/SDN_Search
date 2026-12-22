@@ -1,11 +1,10 @@
-__pycache__
-*.py[codz]
-
+# Node / Astro
+node_modules/
 dist/
+.astro/
+playwright-report/
+test-results/
+blob-report/
 
-.venv
-
-.ruff_cache
-
-sdn.csv
-sdn.csv.gz
+# Local data: raw downloads and generated indexes are never committed
+/data/

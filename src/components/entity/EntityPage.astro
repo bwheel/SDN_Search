@@ -1,0 +1,366 @@
+---
+// One live entry (PLAN.md §7.2): header with the official-record link, then
+// each section that has data, then the data date. No JavaScript needed.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { countryName } from "../../lib/countries.ts";
+import { type EntityData, pageRef } from "../../lib/entity-data.ts";
+import {
+  DETAILS_HEADINGS,
+  NAME_TYPE_LABELS,
+  orderedNames,
+  scriptName,
+  splitFacts,
+} from "../../lib/entity-view.ts";
+import { formatDate } from "../../lib/format.ts";
+import type { Entity } from "../../lib/schema.ts";
+import { absoluteUrl, url } from "../../lib/url.ts";
+import { KIND_LABELS } from "../../search/ui/labels.ts";
+import { EMPTY_STATE, toFragment } from "../../search/ui/state.ts";
+import FactList from "./FactList.astro";
+import History from "./History.astro";
+
+interface Props {
+  entity: Entity;
+  data: EntityData;
+}
+
+const { entity: e, data } = Astro.props;
+const dataset = data.datasets.get(e.dataset);
+if (!dataset) throw new Error(`${e.id}: dataset ${e.dataset} is not enabled`);
+
+const kind = KIND_LABELS[e.kind];
+const listName = `${dataset.shortTitle} list`;
+const officialUrl = dataset.officialRecordUrl(e.sourceId);
+const pageUrl = absoluteUrl(Astro.url.pathname, Astro.site);
+const searchHref = `${url("")}#${toFragment({ ...EMPTY_STATE, q: e.name })}`;
+
+const names = orderedNames(e.names);
+const anyWeak = names.some((n) => n.weak);
+const anyScript = names.some((n) => n.script && n.script !== "Latn");
+
+const ids = e.identifiers;
+const idCols = {
+  country: ids.some((i) => i.country),
+  issued: ids.some((i) => i.issued),
+  expires: ids.some((i) => i.expires),
+  note: ids.some((i) => i.note),
+};
+
+const { details, sanctions } = splitFacts(e.facts);
+
+const related = e.relationships.map((r) => ({ ...r, ref: pageRef(data, r.targetId) }));
+const inbound = data.inbound.get(e.id) ?? [];
+const history = data.history.get(e.id) ?? [];
+
+const countries = e.countries.map(countryName);
+const description = [
+  `${kind} on the ${dataset.title}`,
+  e.programs.length > 0 ? `programs ${e.programs.join(", ")}` : "",
+  e.listedOn ? `listed ${formatDate(e.listedOn)}` : "",
+]
+  .filter(Boolean)
+  .join("; ")
+  .concat(`. Names, aliases, identity documents and addresses, as of ${formatDate(dataset.meta.dataAsOf)}.`);
+---
+
+<BaseLayout title={e.name} description={description}>
+  <article class="entity" aria-labelledby="entity-name">
+    <header class="entity-head">
+      <p class="breadcrumb">
+        <a href={url(`data/${dataset.id}/`)}>{listName}</a>
+      </p>
+      <h1 id="entity-name" dir="auto">{e.name}</h1>
+      <p class="entity-kind"><span class="entity-badge">{kind}</span></p>
+
+      <dl class="facts">
+        <dt>List</dt>
+        <dd>{dataset.title}</dd>
+        {
+          e.programs.length > 0 && (
+            <>
+              <dt>{e.programs.length === 1 ? "Program" : "Programs"}</dt>
+              <dd>{e.programs.join(", ")}</dd>
+            </>
+          )
+        }
+        {
+          e.listedOn && (
+            <>
+              <dt>Listed on</dt>
+              <dd>
+                <time datetime={e.listedOn}>{formatDate(e.listedOn)}</time>
+              </dd>
+            </>
+          )
+        }
+        {
+          countries.length > 0 && (
+            <>
+              <dt>{countries.length === 1 ? "Country" : "Countries"}</dt>
+              <dd>{countries.join(", ")}</dd>
+            </>
+          )
+        }
+        {
+          e.sanctionTypes.length > 0 && (
+            <>
+              <dt>Sanctions</dt>
+              <dd>{e.sanctionTypes.join(", ")}</dd>
+            </>
+          )
+        }
+        {
+          e.legalAuthorities.length > 0 && (
+            <>
+              <dt>Legal authority</dt>
+              <dd>
+                {e.legalAuthorities.length === 1 ? (
+                  e.legalAuthorities[0]
+                ) : (
+                  <ul class="entity-plain">
+                    {e.legalAuthorities.map((a) => (
+                      <li>{a}</li>
+                    ))}
+                  </ul>
+                )}
+              </dd>
+            </>
+          )
+        }
+        <dt>Entry ID</dt>
+        <dd><code>{e.sourceId}</code></dd>
+      </dl>
+
+      <div class="entity-verify">
+        <p>
+          <a class="button entity-official" href={officialUrl} rel="external">
+            Official record on the {dataset.officialRecordName}
+          </a>
+        </p>
+        <p class="small">
+          This page is an independent copy of the publisher's data as of{" "}
+          <time datetime={dataset.meta.dataAsOf}>{formatDate(dataset.meta.dataAsOf)}</time>. Always verify a
+          possible match on the official record.
+        </p>
+        <p class="print-only small">Official record: {officialUrl}</p>
+      </div>
+      <p class="no-print js-only small">
+        <a href={searchHref}>Search for similar names</a>
+      </p>
+    </header>
+
+    <section aria-labelledby="names">
+      <h2 id="names">Names and aliases</h2>
+      {
+        anyWeak && (
+          <p class="muted small prose">
+            The publisher marks some aliases as <strong>weak</strong>: broad or generic names that are
+            less reliable for matching.
+          </p>
+        )
+      }
+      <div class="table-scroll">
+        <table>
+          <caption class="visually-hidden">Names and aliases of {e.name}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              {anyScript && <th scope="col">Script</th>}
+              {anyWeak && <th scope="col">Weak alias</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              names.map((n) => (
+                <tr>
+                  <td dir="auto" lang={n.lang}>{n.full}</td>
+                  <td>{NAME_TYPE_LABELS[n.type]}</td>
+                  {anyScript && <td>{scriptName(n.script)}</td>}
+                  {anyWeak && <td>{n.weak ? "Weak" : "No"}</td>}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {
+      ids.length > 0 && (
+        <section aria-labelledby="documents">
+          <h2 id="documents">Identity documents and numbers</h2>
+          <div class="table-scroll">
+            <table>
+              <caption class="visually-hidden">Identity documents and numbers of {e.name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Type</th>
+                  <th scope="col">Number</th>
+                  {idCols.country && <th scope="col">Country</th>}
+                  {idCols.issued && <th scope="col">Issued</th>}
+                  {idCols.expires && <th scope="col">Expires</th>}
+                  {idCols.note && <th scope="col">Notes</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {ids.map((i) => (
+                  <tr>
+                    <td>{i.type}</td>
+                    <td class="entity-number">{i.number}</td>
+                    {idCols.country && <td>{i.country ? countryName(i.country) : ""}</td>}
+                    {idCols.issued && (
+                      <td class="nowrap">{i.issued && <time datetime={i.issued}>{formatDate(i.issued)}</time>}</td>
+                    )}
+                    {idCols.expires && (
+                      <td class="nowrap">{i.expires && <time datetime={i.expires}>{formatDate(i.expires)}</time>}</td>
+                    )}
+                    {idCols.note && <td>{i.note}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      e.addresses.length > 0 && (
+        <section aria-labelledby="addresses">
+          <h2 id="addresses">{e.addresses.length === 1 ? "Address" : "Addresses"}</h2>
+          <ul class="entity-addresses">
+            {e.addresses.map((a) => (
+              <li>
+                <span dir="auto">{a.full}</span>
+                {a.translations?.map((t) => (
+                  <span class="entity-translation" dir="auto">
+                    {t}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      details.length > 0 && (
+        <section aria-labelledby="details">
+          <h2 id="details">{DETAILS_HEADINGS[e.kind]}</h2>
+          <FactList groups={details} />
+        </section>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <section aria-labelledby="related">
+          <h2 id="related">Related entries</h2>
+          <p class="muted small prose">As recorded on this entry.</p>
+          <div class="table-scroll">
+            <table>
+              <caption class="visually-hidden">Entries related to {e.name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Relationship</th>
+                  <th scope="col">Entry</th>
+                </tr>
+              </thead>
+              <tbody>
+                {related.map((r) => (
+                  <tr>
+                    <td>{r.type}</td>
+                    <td>
+                      {r.ref ? (
+                        <a href={url(r.ref.path)} dir="auto">
+                          {r.targetName}
+                        </a>
+                      ) : (
+                        <span dir="auto">{r.targetName}</span>
+                      )}
+                      {r.ref?.removed && <span class="muted"> (removed from the list)</span>}
+                      {!r.ref && <span class="muted"> (not on this list)</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      inbound.length > 0 && (
+        <section aria-labelledby="named-by">
+          <h2 id="named-by">Entries that name this one</h2>
+          <p class="muted small prose">
+            Other entries whose records name {e.name}, with the relationship as they record it. The
+            publisher usually records a relationship on one side only.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <caption class="visually-hidden">Entries that name {e.name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Entry</th>
+                  <th scope="col">Its relationship to this entry</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inbound.map((r) => {
+                  const ref = pageRef(data, r.id);
+                  return (
+                    <tr>
+                      <td>
+                        {ref ? (
+                          <a href={url(ref.path)} dir="auto">
+                            {r.name}
+                          </a>
+                        ) : (
+                          <span dir="auto">{r.name}</span>
+                        )}
+                      </td>
+                      <td>{r.type}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      sanctions.length > 0 && (
+        <section aria-labelledby="sanctions">
+          <h2 id="sanctions">Sanctions notes</h2>
+          <FactList groups={sanctions} />
+        </section>
+      )
+    }
+
+    {
+      e.remarks && (
+        <section aria-labelledby="remarks">
+          <h2 id="remarks">Remarks</h2>
+          <p class="prose" dir="auto">{e.remarks}</p>
+        </section>
+      )
+    }
+
+    <History events={history} listName={listName} />
+
+    <footer class="entity-foot">
+      <p>
+        Data as of <time datetime={dataset.meta.dataAsOf}>{formatDate(dataset.meta.dataAsOf)}</time> from the{" "}
+        <a href={url(`data/${dataset.id}/`)}>{dataset.title}</a>. Not affiliated with the publisher. Not
+        legal advice: verify any possible match on the <a href={officialUrl} rel="external">official record</a>.
+      </p>
+      <p class="print-only">Printed from {pageUrl}</p>
+    </footer>
+  </article>
+</BaseLayout>

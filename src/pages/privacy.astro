@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/url.ts";
+import { THEME_STORAGE_KEY, site } from "../site.config.ts";
+---
+
+<BaseLayout title="Privacy" description="Searches run in your browser and are never sent anywhere. What this site stores and what its host can see.">
+  <div class="prose">
+    <h1>Privacy</h1>
+    <p class="lead">
+      Your searches run in your browser and are never sent anywhere. This site has no accounts, no
+      cookies and no advertising.
+    </p>
+
+    <h2>Your searches stay on your device</h2>
+    <p>
+      When you open the search page, your browser downloads an index of the sanctions lists, the same
+      file for every visitor. Everything you type is matched against that copy on your own device.
+      No search, result or filter is sent to this site, its host or anyone else.
+    </p>
+    <p>
+      So that you can bookmark or share a search, it is kept in the page address after a
+      <code>#</code> (for example <code>…/#q=example</code>). Browsers never send that part of an
+      address to a server, so <strong>bookmarked and shared searches are never sent anywhere
+      either</strong>, even when the link is opened, reloaded or passed on. Whoever you share a
+      link with sees the search, of course, as does anyone who can see your browser history.
+    </p>
+    <p>
+      Downloading search results as CSV or printing them also happens entirely in your browser.
+    </p>
+
+    <h2>What is stored on your device</h2>
+    <ul>
+      <li>
+        <strong>Your theme choice</strong> (light, dark or system) is saved in your browser's local
+        storage under <code>{THEME_STORAGE_KEY}</code>, if you choose one. It is never sent anywhere.
+        Choosing “System” removes it.
+      </li>
+      <li>Your browser may cache the site's files and the search index so later visits load faster.</li>
+    </ul>
+    <p>Nothing else is stored, and the site sets no cookies.</p>
+
+    <h2>Analytics</h2>
+    {
+      site.goatcounter ? (
+        <>
+          <p>
+            The site counts page views with <a href="https://www.goatcounter.com/">GoatCounter</a>.
+            After a page has loaded, your browser tells GoatCounter only the page's path (such
+            as <code>{url("about/")}</code>): not the rest of the address, not the page you came
+            from, and <strong>never your searches</strong>. No cookies are sent with it, and nothing
+            is stored in your browser.
+          </p>
+          <p>
+            Like any server, GoatCounter receives your IP address and your browser's user agent
+            with the request. According to its <a href="https://www.goatcounter.com/help/privacy">privacy
+            policy</a>, it keeps only totals worked out from them (browser and operating system,
+            approximate location, language), stores no IP addresses or full user agents, and keeps
+            your IP address and user agent in memory for up to eight hours only to avoid counting the
+            same visitor twice. If you block it, the site works the same.
+          </p>
+        </>
+      ) : (
+        <p>This site does not use analytics or any other tracking.</p>
+      )
+    }
+
+    <h2>Hosting</h2>
+    <p>
+      The site is hosted on GitHub Pages. Like any web host, GitHub receives the technical details of
+      each request (your IP address, the address requested without the part after <code>#</code>, your browser's user agent) and may keep
+      logs for security and operations. See the{" "}
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub
+      General Privacy Statement</a>.
+    </p>
+    <p>
+      All fonts, scripts and data are served from this site itself. No third-party content delivery
+      networks, fonts or embeds are loaded.
+    </p>
+
+    <h2>Links to other sites</h2>
+    <p>
+      Entries link to the publisher's official record, and other pages link to sources and to GitHub.
+      When you follow such a link, the other site's privacy policy applies. Your browser tells it only
+      that you came from this site, not which page or search.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      Ask in an <a href={`${site.repoUrl}/issues`}>issue on GitHub</a>. See also{" "}
+      <a href={url("about/")}>About</a>.
+    </p>
+  </div>
+</BaseLayout>

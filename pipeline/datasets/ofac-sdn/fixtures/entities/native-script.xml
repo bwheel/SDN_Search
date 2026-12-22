@@ -1,0 +1,118 @@
+    <!-- Native script: a Latin primary name with a Cyrillic translation, an alias in
+         Chinese, and an address with a Cyrillic translation. -->
+    <entity id="1005">
+      <generalInfo>
+        <identityId>9005</identityId>
+        <entityType refId="600">Individual</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9005" datePublished="2022-04-06">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="92010" id="9106">RUSSIA-EO14024</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9205">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities>
+        <legalAuthority refId="92011" id="9304">Executive Order 14024 (Russia)</legalAuthority>
+      </legalAuthorities>
+      <names>
+        <name id="54001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="64002">
+              <isPrimary>false</isPrimary>
+              <script refId="20107">Cyrillic</script>
+              <formattedFirstName>Павел Иванович</formattedFirstName>
+              <formattedLastName>ОБРАЗЦОВ</formattedLastName>
+              <formattedFullName>ОБРАЗЦОВ, Павел Иванович</formattedFullName>
+              <nameParts>
+                <namePart id="74004">
+                  <type refId="1520">Last Name</type>
+                  <value>Образцов</value>
+                </namePart>
+                <namePart id="74005">
+                  <type refId="1521">First Name</type>
+                  <value>Павел</value>
+                </namePart>
+                <namePart id="74006">
+                  <type refId="1530">Patronymic</type>
+                  <value>Иванович</value>
+                </namePart>
+              </nameParts>
+            </translation>
+            <translation id="64001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFirstName>Pavel Ivanovich</formattedFirstName>
+              <formattedLastName>OBRAZTSOV</formattedLastName>
+              <formattedFullName>OBRAZTSOV, Pavel Ivanovich</formattedFullName>
+              <nameParts>
+                <namePart id="74001">
+                  <type refId="1520">Last Name</type>
+                  <value>Obraztsov</value>
+                </namePart>
+                <namePart id="74002">
+                  <type refId="1521">First Name</type>
+                  <value>Pavel</value>
+                </namePart>
+                <namePart id="74003">
+                  <type refId="1530">Patronymic</type>
+                  <value>Ivanovich</value>
+                </namePart>
+              </nameParts>
+            </translation>
+          </translations>
+        </name>
+        <name id="54002">
+          <isPrimary>false</isPrimary>
+          <aliasType refId="1400">A.K.A.</aliasType>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="64003">
+              <isPrimary>true</isPrimary>
+              <script refId="20103">Chinese Simplified</script>
+              <formattedFullName>奥布拉兹佐夫·帕维尔</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80005">
+          <country refId="11171">Russia</country>
+          <translations>
+            <translation id="81006">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82012">
+                  <type refId="1454">CITY</type>
+                  <value>Saint Petersburg</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+            <translation id="81007">
+              <isPrimary>false</isPrimary>
+              <script refId="20107">Cyrillic</script>
+              <addressParts>
+                <addressPart id="82013">
+                  <type refId="1454">CITY</type>
+                  <value>Санкт-Петербург</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+      <features>
+        <feature id="90401">
+          <type featureTypeId="10">Nationality Country</type>
+          <versionId>401</versionId>
+          <value>Russia</value>
+          <valueRefId>11171</valueRefId>
+          <isPrimary>true</isPrimary>
+        </feature>
+      </features>
+    </entity>

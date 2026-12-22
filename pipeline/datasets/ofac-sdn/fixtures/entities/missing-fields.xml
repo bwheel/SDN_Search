@@ -1,0 +1,61 @@
+    <!-- Missing fields: no formattedFullName (built from first and last name), no features,
+         documents or relationships, empty legal authorities, an address with only an
+         "undetermined" country (dropped), a country with no ISO code in the source (Kosovo),
+         and two sanctions lists where the SDN List is not first. -->
+    <entity id="1008">
+      <generalInfo>
+        <identityId>9008</identityId>
+        <entityType refId="600">Individual</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="91512" id="9018" datePublished="2021-01-15">Non-SDN Menu-Based Sanctions List</sanctionsList>
+        <sanctionsList refId="1550" id="9008" datePublished="2003-06-27">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="91014" id="9109">BALKANS</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9208">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities />
+      <names>
+        <name id="57001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="67001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFirstName>Max</formattedFirstName>
+              <formattedLastName>NOMINAL</formattedLastName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80007">
+          <country refId="11253">undetermined</country>
+          <translations>
+            <translation id="81009">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+            </translation>
+          </translations>
+        </address>
+        <address id="80008">
+          <country refId="11260">Kosovo</country>
+          <translations>
+            <translation id="81010">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82015">
+                  <type refId="1454">CITY</type>
+                  <value>Pristina</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+    </entity>

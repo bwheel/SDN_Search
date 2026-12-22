@@ -1,0 +1,53 @@
+    <!-- Only in the second fixture version: an addition in its change log. -->
+    <entity id="1009">
+      <generalInfo>
+        <identityId>9009</identityId>
+        <entityType refId="601">Entity</entityType>
+      </generalInfo>
+      <sanctionsLists>
+        <sanctionsList refId="1550" id="9009" datePublished="2026-12-04">SDN List</sanctionsList>
+      </sanctionsLists>
+      <sanctionsPrograms>
+        <sanctionsProgram refId="92010" id="9111">RUSSIA-EO14024</sanctionsProgram>
+      </sanctionsPrograms>
+      <sanctionsTypes>
+        <sanctionsType refId="1705" id="9209">Block</sanctionsType>
+      </sanctionsTypes>
+      <legalAuthorities>
+        <legalAuthority refId="92011" id="9306">Executive Order 14024 (Russia)</legalAuthority>
+      </legalAuthorities>
+      <names>
+        <name id="58001">
+          <isPrimary>true</isPrimary>
+          <isLowQuality>false</isLowQuality>
+          <translations>
+            <translation id="68001">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <formattedFullName>NEW EXAMPLE HOLDINGS LIMITED</formattedFullName>
+            </translation>
+          </translations>
+        </name>
+      </names>
+      <addresses>
+        <address id="80009">
+          <country refId="11234">Hong Kong</country>
+          <translations>
+            <translation id="81011">
+              <isPrimary>true</isPrimary>
+              <script refId="20122">Latin</script>
+              <addressParts>
+                <addressPart id="82016">
+                  <type refId="1451">ADDRESS1</type>
+                  <value>Unit 5, 10/F, Example Centre</value>
+                </addressPart>
+                <addressPart id="82018">
+                  <type refId="1454">CITY</type>
+                  <value>Hong Kong</value>
+                </addressPart>
+              </addressParts>
+            </translation>
+          </translations>
+        </address>
+      </addresses>
+    </entity>

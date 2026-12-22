@@ -1,0 +1,162 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatCount, formatDate } from "../../lib/format.ts";
+import { MULTI_SEPARATOR } from "../../lib/downloads.ts";
+import { getDatasets } from "../../lib/site-data.ts";
+import { url } from "../../lib/url.ts";
+import { site } from "../../site.config.ts";
+
+const datasets = await getDatasets();
+---
+
+<BaseLayout title="Data & downloads" description="Download the full sanctions lists as JSON and CSV, free. Sources, update schedule, file formats and how to open the CSVs in Excel.">
+  <h1>Data &amp; downloads</h1>
+  <p class="lead">
+    Every list searched here can be downloaded in full, free, as JSON and CSV. The files are rebuilt
+    whenever the publisher releases a new version.
+  </p>
+
+  <h2>Lists</h2>
+  <ul class="datasets">
+    {
+      datasets.map((d) => (
+        <li>
+          <h3><a href={url(`data/${d.id}/`)}>{d.title}</a></h3>
+          <p>
+            Published by <a href={d.publisher.url}>{d.publisher.name}</a>.<br />
+            {formatCount(d.meta.entityCount)} entries · data as of{" "}
+            <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>
+          </p>
+          <p><a href={url(`data/${d.id}/`)}>Downloads and field reference<span class="visually-hidden"> for {d.shortTitle}</span></a></p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="prose">
+    <h2>File formats</h2>
+    <p>Each list comes as:</p>
+    <ul>
+      <li><strong><code>entities.json</code></strong>: every entry with all its details, nested, one entry per line inside a JSON array.</li>
+      <li>
+        <strong>Six CSV files</strong> that together hold the same data as tables:{" "}
+        <code>entities.csv</code> (one row per entry) and <code>names.csv</code>,{" "}
+        <code>addresses.csv</code>, <code>identifiers.csv</code>, <code>facts.csv</code> and{" "}
+        <code>relationships.csv</code>, which link back to it through their <code>entity_id</code>{" "}
+        column.
+      </li>
+      <li><strong><code>meta.json</code></strong>: the source, license, data date, the source file's SHA-256 and the list of files.</li>
+    </ul>
+    <p>Each list's page describes every column.</p>
+
+    <h2 id="csv">Opening the CSV files</h2>
+    <p>The CSV files follow the usual CSV conventions (RFC 4180):</p>
+    <ul>
+      <li>
+        <strong>Encoding: UTF-8, without a byte-order mark (BOM).</strong> Names in Cyrillic,
+        Arabic, Chinese and other scripts are kept as published.
+      </li>
+      <li><strong>Line endings: CRLF</strong> (Windows style).</li>
+      <li>Commas separate fields. Fields containing commas, quotes or line breaks are in double quotes.</li>
+      <li>
+        A cell with several values (programs, countries) separates them with a semicolon and a space
+        (<code>{MULTI_SEPARATOR.trim()}</code>). Dates are written <code>YYYY-MM-DD</code>.
+      </li>
+    </ul>
+
+    <div class="notice">
+      <p>
+        <strong>Excel:</strong> opening a CSV file by double-clicking it can turn non-Latin text into
+        garbled characters such as <code>ÐŸÑƒÑ‚Ð¸Ð½</code>, because Excel may not read the file as
+        UTF-8. Import it instead, as below.
+      </p>
+    </div>
+
+    <h3>Excel for Windows (Microsoft 365, 2016 and later)</h3>
+    <ol>
+      <li>Open a blank workbook.</li>
+      <li>Go to <strong>Data</strong> › <strong>From Text/CSV</strong> and choose the file.</li>
+      <li>Set <strong>File Origin</strong> to <strong>65001: Unicode (UTF-8)</strong> and <strong>Delimiter</strong> to <strong>Comma</strong>.</li>
+      <li>Check the preview, then choose <strong>Load</strong>.</li>
+    </ol>
+
+    <h3>Excel for Mac</h3>
+    <ol>
+      <li>Open a blank workbook.</li>
+      <li>Go to <strong>File</strong> › <strong>Import</strong>, choose <strong>CSV file</strong>, then the file.</li>
+      <li>Choose <strong>Delimited</strong>, set <strong>File origin</strong> to <strong>Unicode (UTF-8)</strong>, and continue.</li>
+      <li>Tick <strong>Comma</strong> as the delimiter and finish.</li>
+    </ol>
+    <p>
+      In both, you can set ID-number columns to <strong>Text</strong> while importing, so Excel keeps
+      leading zeros and does not turn long numbers into scientific notation.
+    </p>
+
+    <h3>Other tools</h3>
+    <ul>
+      <li><strong>LibreOffice Calc</strong>: in the import dialog, choose <strong>Unicode (UTF-8)</strong> as the character set.</li>
+      <li><strong>Google Sheets and Numbers</strong> read UTF-8 correctly as they are.</li>
+      <li>
+        <strong>Code</strong>: read the files as UTF-8. Most CSV libraries handle CRLF line endings
+        themselves; for example, in Python, use <code>open(path, encoding="utf-8", newline="")</code>{" "}
+        with the <code>csv</code> module, or <code>pandas.read_csv(path, dtype=str, keep_default_na=False)</code>.
+      </li>
+    </ul>
+
+    <h2>Updates</h2>
+    <p>
+      Each source is checked {site.refreshSchedule}. When the publisher has released a new version,
+      the data is checked, <a href={url("changes/")}>changes since the previous version</a> are
+      recorded (also as an RSS feed), and the site and these files are rebuilt. When nothing has changed, the files stay as they are. The publisher's own
+      “data as of” date is shown on each list's page and at the bottom of every page.
+    </p>
+
+    <h2>Using the data</h2>
+    <ul>
+      {
+        datasets.map((d) => (
+          <li>
+            {d.shortTitle}: <a href={d.license.url}>{d.license.name}</a>.
+            {d.license.attribution && ` ${d.license.attribution}`}
+          </li>
+        ))
+      }
+      <li>
+        The code that produces these files is open source under the MIT license, on{" "}
+        <a href={site.repoUrl}>GitHub</a>.
+      </li>
+    </ul>
+    <p>
+      The files are provided as they are, without warranty. They are a copy of the official lists,
+      reorganized for convenience, not an official source: verify anything important with the
+      publisher.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .datasets {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .datasets li {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .datasets h3 {
+    margin-top: 0;
+    font-size: var(--text-lg);
+  }
+
+  .datasets p:last-child {
+    margin-bottom: 0;
+  }
+</style>

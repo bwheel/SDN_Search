@@ -1,0 +1,159 @@
+---
+// One dataset's downloads, source details and field reference. The column
+// descriptions come from src/lib/downloads.ts, the same spec the exporter
+// writes the CSVs from.
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { csvFiles } from "../../lib/downloads.ts";
+import { formatBytes, formatCount, formatDate } from "../../lib/format.ts";
+import { type DatasetInfo, getDatasets } from "../../lib/site-data.ts";
+import { ENTITY_KINDS } from "../../lib/schema.ts";
+import { url } from "../../lib/url.ts";
+import { site } from "../../site.config.ts";
+
+export const getStaticPaths = (async () => {
+  const datasets = await getDatasets();
+  return datasets.map((dataset) => ({ params: { dataset: dataset.id }, props: { dataset } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  dataset: DatasetInfo;
+}
+
+const { dataset: d } = Astro.props;
+const specs = csvFiles(() => "");
+const describe: Record<string, string> = {
+  "entities.json": "Every entry with all its details, nested.",
+  "meta.json": "Source, license, data date, source file SHA-256 and this file list.",
+  ...Object.fromEntries(specs.map((s) => [s.file, s.description])),
+};
+const kindLabels: Record<string, string> = {
+  person: "people",
+  organization: "organizations",
+  vessel: "vessels",
+  aircraft: "aircraft",
+};
+const kinds = ENTITY_KINDS.filter((k) => d.meta.kinds[k] > 0).map(
+  (k) => `${formatCount(d.meta.kinds[k])} ${kindLabels[k] ?? k}`,
+);
+const files = d.exports.files.filter((f) => f.file !== "meta.json");
+const base = url(`data/${d.id}/`);
+---
+
+<BaseLayout title={`${d.shortTitle} data`} description={`Download the ${d.title} as JSON and CSV. Data as of ${formatDate(d.meta.dataAsOf)}; field reference for every column.`}>
+  <p class="breadcrumb"><a href={url("data/")}>Data &amp; downloads</a></p>
+  <h1>{d.title}</h1>
+
+  <dl class="facts">
+    <dt>Publisher</dt>
+    <dd><a href={d.publisher.url}>{d.publisher.name}</a></dd>
+    <dt>Data as of</dt>
+    <dd><time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time> (the publisher's date)</dd>
+    <dt>Entries</dt>
+    <dd>{formatCount(d.meta.entityCount)}: {kinds.join(", ")}</dd>
+    <dt>License</dt>
+    <dd><a href={d.license.url}>{d.license.name}</a></dd>
+    <dt>Source file</dt>
+    <dd>
+      <a href={d.sourceUrl}>{d.sourceUrl.split("/").pop()}</a>
+      {d.meta.lastModified && <span class="muted"> · last modified {d.meta.lastModified}</span>}
+      <br /><span class="muted small">SHA-256 <code class="hash">{d.meta.sha256}</code></span>
+    </dd>
+    <dt>Updates</dt>
+    <dd>Checked {site.refreshSchedule}; rebuilt only when the publisher releases a new version.</dd>
+  </dl>
+
+  <h2 id="downloads">Downloads</h2>
+  <p class="prose">
+    All files are UTF-8. The CSV files have CRLF line endings and no byte-order mark: to open them in
+    Excel without garbling non-Latin names, <a href={url("data/#csv")}>import them as UTF-8</a>.
+  </p>
+  <div class="table-scroll">
+    <table>
+      <caption class="visually-hidden">Download files for {d.shortTitle}</caption>
+      <thead>
+        <tr>
+          <th scope="col">File</th>
+          <th scope="col">Contents</th>
+          <th scope="col" class="num">Rows</th>
+          <th scope="col" class="num">Size</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          files.map((f) => (
+            <tr>
+              <th scope="row"><a href={base + f.file} download><code>{f.file}</code></a></th>
+              <td>{describe[f.file]}</td>
+              <td class="num">{formatCount(f.rows)}</td>
+              <td class="num">{formatBytes(f.bytes)}</td>
+            </tr>
+          ))
+        }
+        <tr>
+          <th scope="row"><a href={`${base}meta.json`}><code>meta.json</code></a></th>
+          <td>{describe["meta.json"]}</td>
+          <td class="num"></td>
+          <td class="num"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small prose">Sizes are uncompressed; downloads are compressed in transit, so they arrive several times faster.</p>
+
+  <h2 id="fields">Field reference</h2>
+  <p class="prose">
+    <code>entities.json</code> holds each entry as one object with the same information as the CSV
+    files, nested (names, addresses, identifiers, facts and relationships as arrays). Its exact
+    shape is defined in{" "}
+    <a href={`${site.repoUrl}/blob/master/src/lib/schema.ts`}><code>src/lib/schema.ts</code></a>.
+    In the CSV files, an empty cell means the source gives no value.
+  </p>
+  {
+    specs.map((spec) => (
+      <section aria-labelledby={`f-${spec.file}`}>
+        <h3 id={`f-${spec.file}`}><code>{spec.file}</code></h3>
+        <p>{spec.description}</p>
+        <div class="table-scroll">
+          <table class="fields">
+            <caption class="visually-hidden">Columns of {spec.file}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Column</th>
+                <th scope="col">Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {spec.columns.map((c) => (
+                <tr>
+                  <th scope="row"><code>{c.name}</code></th>
+                  <td>{c.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .hash {
+    overflow-wrap: anywhere;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fields {
+    max-width: var(--measure);
+  }
+
+  .fields th {
+    white-space: nowrap;
+  }
+</style>

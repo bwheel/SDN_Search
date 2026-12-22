@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate } from "../lib/format.ts";
+import { getDatasets } from "../lib/site-data.ts";
+import { url } from "../lib/url.ts";
+import { site } from "../site.config.ts";
+
+const datasets = await getDatasets();
+---
+
+<BaseLayout title="About" description={`What ${site.name} is, where its data comes from, how it is updated, and its limits.`}>
+  <div class="prose">
+    <h1>About</h1>
+    <p class="lead">
+      {site.name} is a free website for searching sanctions lists. It aims to make a quick, careful
+      first check easy for anyone: compliance staff, journalists, researchers and the curious.
+    </p>
+
+    <section class="notice" aria-labelledby="disclaimer">
+      <h2 id="disclaimer">Disclaimer</h2>
+      <ul>
+        <li>
+          This site is <strong>not affiliated with</strong> the Office of Foreign Assets Control
+          (OFAC), the U.S. Department of the Treasury, or any other government body or list
+          publisher.
+        </li>
+        <li>
+          It is <strong>not legal advice</strong>, and not a substitute for a compliance program or
+          a professional screening service.
+        </li>
+        <li>
+          The copy here can lag behind the official list, and fuzzy matching can both miss names and
+          suggest names that are not a match. <strong>Always verify a possible match on the official
+          source</strong>; every entry links to it.
+        </li>
+      </ul>
+    </section>
+
+    <h2>What it does</h2>
+    <ul>
+      <li>
+        <strong>Search</strong> names and aliases (including names in other scripts), ID numbers,
+        addresses and remarks. Matching tolerates typos, word order and spelling variants, and
+        explains each match with a score. <a href={url("help/")}>How to search</a>
+      </li>
+      <li><strong>An entry page</strong> for each listed person, company, vessel or aircraft, with a link to the official record.</li>
+      <li><strong>Downloads</strong> of each full list as JSON and CSV. <a href={url("data/")}>Data &amp; downloads</a></li>
+    </ul>
+
+    <h2>Data sources</h2>
+    <ul>
+      {
+        datasets.map((d) => (
+          <li>
+            <a href={url(`data/${d.id}/`)}>{d.title}</a>, published by{" "}
+            <a href={d.publisher.url}>{d.publisher.name}</a>. Current copy: data as of{" "}
+            <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>.
+          </li>
+        ))
+      }
+    </ul>
+    <p>More lists may be added later. Each source's license or terms are checked first.</p>
+
+    <h2>How it is kept up to date</h2>
+    <p>
+      An automated job checks each source {site.refreshSchedule}. When the publisher has released a
+      new version, the job downloads it, checks it (a sudden large change stops the update for a
+      person to review), records <a href={url("changes/")}>what changed</a>, and rebuilds the site.
+      If nothing changed, nothing is rebuilt. The date each list was last published is shown at the bottom of every page.
+    </p>
+
+    <h2>How it works</h2>
+    <p>
+      The site is a set of static pages hosted on GitHub Pages. Search runs entirely in your
+      browser: it downloads a compact index of the lists once and searches it on your device, so
+      your searches are never sent to a server. <a href={url("privacy/")}>Privacy</a>
+    </p>
+
+    <h2>Who makes it</h2>
+    <p>
+      {site.name} is an independent, open-source project. The code is on{" "}
+      <a href={site.repoUrl}>GitHub</a> under the MIT license. To report a problem or suggest an
+      improvement, <a href={`${site.repoUrl}/issues`}>open an issue</a>. For errors in the list data
+      itself, contact the publisher of the list.
+    </p>
+  </div>
+</BaseLayout>

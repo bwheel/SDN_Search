@@ -1,0 +1,125 @@
+---
+import { nav, site } from "../site.config.ts";
+import { isCurrent, url } from "../lib/url.ts";
+import Logo from "./Logo.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+const pathname = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href={url()}>
+      <Logo class="logo" />
+      <span>{site.name}</span>
+    </a>
+    <nav aria-label="Main" class="no-print">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isCurrent(item.href, pathname) ? "page" : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--space-3) var(--gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-lg);
+    text-decoration: none;
+    margin-right: auto;
+    min-height: 2.75rem;
+  }
+
+  .brand:hover {
+    color: var(--color-text);
+  }
+
+  .brand :global(.logo) {
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li + li {
+    margin-top: 0;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+  }
+
+  nav a:hover {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-border-strong);
+  }
+
+  nav a[aria-current="page"] {
+    color: var(--color-accent);
+    font-weight: var(--weight-semibold);
+    border-bottom-color: var(--color-accent);
+  }
+
+  @media (max-width: 48rem) {
+    /* Brand and theme switch on the first row, the nav on its own row below. */
+    .inner {
+      column-gap: var(--space-3);
+    }
+
+    .brand {
+      font-size: var(--text-base);
+    }
+
+    nav {
+      order: 3;
+      flex-basis: 100%;
+      margin-left: calc(-1 * var(--space-2));
+    }
+
+    ul {
+      gap: 0 var(--space-1);
+    }
+  }
+</style>
