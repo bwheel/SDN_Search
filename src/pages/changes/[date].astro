@@ -5,8 +5,8 @@
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { type EntityData, getEntityData, pageRef } from "../../lib/entity-data.ts";
-import { changeCounts, countsWords, fieldList } from "../../lib/entity-view.ts";
-import { formatDate } from "../../lib/format.ts";
+import { changeCounts, countsWords, fieldList, sortedByName } from "../../lib/entity-view.ts";
+import { formatCount, formatDate } from "../../lib/format.ts";
 import type { ChangeLog } from "../../lib/schema.ts";
 import { url } from "../../lib/url.ts";
 import { site } from "../../site.config.ts";
@@ -33,9 +33,15 @@ interface Props {
 const { log, newer, older } = Astro.props;
 const data: EntityData = await getEntityData();
 const when = formatDate(log.date);
+// Names in each group are listed alphabetically (§19.6.4), not in id order.
 const sets = Object.entries(log.datasets).map(([id, set]) => ({
   dataset: data.datasets.get(id)!,
-  set,
+  set: {
+    ...set,
+    added: sortedByName(set.added),
+    removed: sortedByName(set.removed),
+    modified: sortedByName(set.modified),
+  },
   counts: changeCounts(set),
 }));
 const summary = sets.map((s) => `${s.dataset.shortTitle}: ${countsWords(s.counts)}`).join("; ");
@@ -59,7 +65,7 @@ const feed = url("changes/feed.xml");
 
         {set.added.length > 0 && (
           <>
-            <h3 id={`added-${dataset.id}`}>Added ({set.added.length})</h3>
+            <h3 id={`added-${dataset.id}`}>Added ({formatCount(set.added.length)})</h3>
             <ul class="entries" aria-labelledby={`added-${dataset.id}`}>
               {set.added.map((r) => {
                 const ref = link(r.id);
@@ -76,7 +82,7 @@ const feed = url("changes/feed.xml");
 
         {set.removed.length > 0 && (
           <>
-            <h3 id={`removed-${dataset.id}`}>Removed ({set.removed.length})</h3>
+            <h3 id={`removed-${dataset.id}`}>Removed ({formatCount(set.removed.length)})</h3>
             <ul class="entries" aria-labelledby={`removed-${dataset.id}`}>
               {set.removed.map((r) => {
                 const ref = link(r.id);
@@ -93,7 +99,7 @@ const feed = url("changes/feed.xml");
 
         {set.modified.length > 0 && (
           <>
-            <h3 id={`changed-${dataset.id}`}>Changed ({set.modified.length})</h3>
+            <h3 id={`changed-${dataset.id}`}>Changed ({formatCount(set.modified.length)})</h3>
             <ul class="entries" aria-labelledby={`changed-${dataset.id}`}>
               {set.modified.map((r) => {
                 const ref = link(r.id);
