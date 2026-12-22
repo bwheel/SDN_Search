@@ -1,19 +1,7 @@
-__pycache__
-*.py[codz]
-
-dist/
-
-.venv
-
-.ruff_cache
-
-sdn.csv
-sdn.csv.gz
-
 # Node / Astro
 node_modules/
+dist/
 .astro/
-dist-legacy/
 playwright-report/
 test-results/
 blob-report/
