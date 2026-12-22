@@ -43,13 +43,23 @@ import { THEME_STORAGE_KEY, site } from "../site.config.ts";
     <h2>Analytics</h2>
     {
       site.goatcounter ? (
-        <p>
-          The site counts page views with <a href="https://www.goatcounter.com/">GoatCounter</a>, a
-          privacy-friendly, cookieless service. It records only the page path (such as
-          <code>/about/</code>), never the rest of the address, and searches are never sent to it.
-          It also sees the referring site, screen size and approximate country, but
-          stores no IP addresses and builds no profiles. If you block it, the site works the same.
-        </p>
+        <>
+          <p>
+            The site counts page views with <a href="https://www.goatcounter.com/">GoatCounter</a>.
+            After a page has loaded, your browser tells GoatCounter only the page's path (such
+            as <code>{url("about/")}</code>): not the rest of the address, not the page you came
+            from, and <strong>never your searches</strong>. No cookies are sent with it, and nothing
+            is stored in your browser.
+          </p>
+          <p>
+            Like any server, GoatCounter receives your IP address and your browser's user agent
+            with the request. According to its <a href="https://www.goatcounter.com/help/privacy">privacy
+            policy</a>, it keeps only totals worked out from them (browser and operating system,
+            approximate location, language), stores no IP addresses or full user agents, and keeps
+            your IP address and user agent in memory for up to eight hours only to avoid counting the
+            same visitor twice. If you block it, the site works the same.
+          </p>
+        </>
       ) : (
         <p>This site does not use analytics or any other tracking.</p>
       )
