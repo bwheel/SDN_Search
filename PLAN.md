@@ -1321,3 +1321,63 @@ None of these changes a decision in §2.
 4. **The change page at scale** (from §19.4): names are listed in id order, not alphabetically, which makes 1,500 names hard to scan, and counts lack thousands separators ("1511 added"). Both are small changes in `src/pages/changes/[date].astro`; worth doing before the first real large update.
 5. **Phase 7 clean-up:** delete `publish.yml` with the rest of the legacy code; remove `gh_pages` from the `github-pages` environment's allowed branches when the branch is deleted. The leftover Pages `source` field should then go with it.
 6. **Branch protection** for `data`: none is set. The refresh pushes with `GITHUB_TOKEN`, so protecting `data` would need an exception for GitHub Actions. Optional.
+
+## 20. Phase 7 results (2026-12-21)
+
+**Launch preparation is done on `phase-7`, and the site is ready to deploy.** No decision in §2 changes. The launch itself (§20.4) comes after the PR is merged, one approval at a time.
+
+### 20.1 Before launch: what was done
+
+| Piece | Where |
+|---|---|
+| Change page at scale (§19.6.4): names in each group sorted alphabetically; counts grouped by thousands on the page, the changes index and the feed | `src/pages/changes/[date].astro`, `sortedByName()` and `countsText`/`countsWords` in `src/lib/entity-view.ts`, `src/lib/feed.ts` |
+| Legacy app removed (§8): `bin/`, `publish.yml`, `pyproject.toml`, `uv.lock`, `.python-version`, the old `public/` (`index.html`, `app.js`, `sql-wasm.*`) and `demo.gif` | |
+| `site-public/` moved into `public/`; Astro's `publicDir` option dropped (§13.6.5, §16.5.6) | `public/`, `astro.config.mjs`, `scripts/render-images.ts` |
+| Python and legacy-build entries removed from `.gitignore`, `tsconfig.json` and Biome's excludes | |
+| GoatCounter counting, **off** until a site code is set (no account yet) | `src/lib/analytics.ts`, `src/layouts/BaseLayout.astro`, `site.goatcounter` in `src/site.config.ts` |
+| Privacy page analytics wording, checked against GoatCounter's privacy policy | `src/pages/privacy.astro` |
+| New README with a screenshot, and CONTRIBUTING (adding a dataset) | `README.md`, `docs/screenshot.png`, `CONTRIBUTING.md` |
+| 6 new unit tests (name order, grouped counts, GoatCounter) | `tests/unit/entity-pages.test.ts`, `tests/unit/analytics.test.ts` |
+
+**Name order on the change page.** `Intl.Collator("en")` with case, accents and punctuation ignored and numbers compared as numbers, then the exact name, then the id. So `'ABD AL-NASIR, Hajji` files under A (OFAC writes the Arabic ʿayn as a leading apostrophe), and `FLEET 2` comes before `FLEET 10`. The RSS feed keeps id order for its first 50 names per group: alphabetical order would fill every item with names starting with A or digits.
+
+**Checked against the simulated large diff (§19.4,** `data/scratch/bigdiff-prev.ts`, +1,511 −800 ~4,532): headings read "Added (1,511)", "Removed (800)", "Changed (4,532)"; the summary "1,511 added, 800 removed, 4,532 changed"; the feed title "OFAC SDN +1,511 −800 ~4,532 (December 18, 2026)" and "and 1,461 more"; the changes index 1,511 / 800 / 4,532. The added list runs `3A-MGU`, `3DATA`, `2397639 ONTARIO LTD`, `A7 AGENT …`, `'ABD AL-NASIR, Hajji`, `ABDAOUI, Youssef` … `ZULETA NOSCUE, Alonso`. The build took 11.4 s for 20,444 pages.
+
+**GoatCounter (§7.4, §17.5.4).** Not GoatCounter's `count.js`, but an inline script of about 20 lines, so no third-party script is ever loaded (§2). When `site.goatcounter` is set, each page, once loaded, sends one `POST https://<code>.goatcounter.com/count?p=<location.pathname>`:
+
+- nothing else: no query string, fragment, title, screen size or referrer;
+- `referrerPolicy: "no-referrer"` and `credentials: "omit"`, so not even this site's address or a GoatCounter login cookie goes with it;
+- it does nothing off the production host (`localhost`, `astro preview`, tests), in a frame, in an automated browser (`navigator.webdriver`), or before a prerendered page is shown;
+- the site code is checked at build time (`[a-z0-9-]`), so a typo cannot make a bad URL.
+
+What GoatCounter does with the request, from its privacy policy (8 June 2025) and help pages: it keeps aggregate counts only (paths and referrers per hour; browser, system, location, language and screen width totals); it stores no IP addresses or full User-Agent headers; it keeps site + IP + User-Agent in memory for up to 8 hours to recognise a returning visitor; it stores nothing in the browser. The Privacy page now says this in plain words, and that GoatCounter receives the IP address and user agent with the request, as any server does. The old text also claimed GoatCounter "sees the referring site, screen size"; this script sends neither.
+
+To turn it on: create the GoatCounter site and set `goatcounter: "<code>"` in `src/site.config.ts`. Optionally switch off "collect individual pageviews" and the referrer/screen-size fields in GoatCounter's settings.
+
+### 20.2 Before launch: measurements
+
+**Tests:** 337 unit tests pass (331 in Phase 6), with the golden gate on the `data` worktree. Playwright: 242 E2E tests on the fixture (26 s), 6 smoke tests on the fixture and 5 (+1 skipped: no tombstones in a baseline) on live data. `pnpm check`: 0 errors.
+
+**Live-data build** (local, Ryzen 5 5600X, all cores): 19,643 pages in 11.3 s (11.8 s wall), 580 MB peak RSS.
+
+**axe** (WCAG 2.0/2.1/2.2 A and AA plus best-practice) on the live build: 13 page states (home, search with results, search with no result, About, How to search, Privacy, Data, Data › OFAC SDN, Changes, 404, entities 7157, 18647 and 4697) × 4 theme setups (system light, system dark, saved dark under light, saved light under dark) = 52 runs, **0 violations, 0 needing review**.
+
+**Lighthouse 13.9.1** (Chromium 161 headless, live build served gzip-encoded as GitHub Pages serves it, default simulated throttling):
+
+| Page | Mobile: perf / a11y / best practices / SEO | Mobile FCP / LCP / TBT / CLS | Desktop: perf / a11y / BP / SEO |
+|---|---|---|---|
+| `/` (search) | **100 / 100 / 100 / 100** | 0.9 s / 0.9 s / 0 ms / 0.016 | 100 / 100 / 100 / 100 |
+| `/entity/ofac-sdn/7157/` | **100 / 100 / 100 / 100** | 0.8 s / 0.8 s / 0 ms / 0 | 100 / 100 / 100 / 100 |
+| `/changes/` | **100 / 100 / 100 / 100** | 0.8 s / 0.8 s / 0 ms / 0 | 100 / 100 / 100 / 100 |
+| `/data/` | **100 / 100 / 100 / 100** | 0.8 s / 0.8 s / 0 ms / 0 | 100 / 100 / 100 / 100 |
+| `/data/ofac-sdn/` | **100 / 100 / 100 / 100** | 0.8 s / 0.8 s / 0 ms / 0 | 100 / 100 / 100 / 100 |
+
+Lighthouse scores the page, not the search: the 2.3 MB index loads in a worker after the page is usable, so the slow-network first search (about 13 s on Slow 4G, §17.3) does not show here. The home page's small layout shift (0.016) is the status line filling in.
+
+### 20.3 Differences from the plan, and choices within it
+
+None of these changes a decision in §2.
+
+1. **GoatCounter without `count.js`** (§20.1). §7.4 asked for "pathname only"; an inline beacon is the simplest way to guarantee it and keeps the "no third-party scripts" promise on the Privacy page true.
+2. **The screenshot is in `docs/screenshot.png`** (a search for "rosnfet oil", typo included). §8 does not list `docs/`.
+3. **Leftovers of the old app on the local disk** (`bin/__pycache__/`, `dist-legacy/`, `sdn.csv`, `.venv/`) were never committed. Now that `.gitignore` no longer lists them, they are excluded in this clone's `.git/info/exclude`; they can simply be deleted.
