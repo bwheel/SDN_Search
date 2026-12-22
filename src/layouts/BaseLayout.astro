@@ -3,6 +3,8 @@
 import Head from "../components/Head.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import { goatcounterScript } from "../lib/analytics.ts";
+import { site } from "../site.config.ts";
 
 interface Props {
   title?: string;
@@ -11,6 +13,9 @@ interface Props {
 }
 
 const { title, description, noindex } = Astro.props;
+// Page-view counting (PLAN.md §7.4): only when a GoatCounter site code is set.
+const analytics =
+  site.goatcounter && Astro.site ? goatcounterScript(site.goatcounter, Astro.site.hostname) : null;
 ---
 
 <!doctype html>
@@ -26,6 +31,7 @@ const { title, description, noindex } = Astro.props;
       <slot />
     </main>
     <SiteFooter />
+    {analytics && <script is:inline set:html={analytics} />}
   </body>
 </html>
 

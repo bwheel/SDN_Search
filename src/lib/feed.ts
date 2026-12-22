@@ -3,7 +3,7 @@
 // changed as links. Long lists are cut, with a link to the date's page.
 
 import { changeCounts, countsText, fieldList } from "./entity-view.ts";
-import { formatDate } from "./format.ts";
+import { formatCount, formatDate } from "./format.ts";
 import type { ChangeLog } from "./schema.ts";
 
 /** At most this many names per list and kind of change in one item. */
@@ -37,7 +37,7 @@ export function feedItem(log: ChangeLog, ctx: FeedContext): FeedItem {
     if (sets.length > 1) html += `<h2>${escapeHtml(ctx.listName(id))}</h2>`;
     const group = (label: string, refs: { id: string; name: string; fields?: string[] }[]) => {
       if (refs.length === 0) return;
-      html += `<p><strong>${label} (${refs.length})</strong></p><ul>`;
+      html += `<p><strong>${label} (${formatCount(refs.length)})</strong></p><ul>`;
       for (const r of refs.slice(0, FEED_NAMES_PER_GROUP)) {
         const path = ctx.pagePath(r.id);
         const name = escapeHtml(r.name);
@@ -46,7 +46,8 @@ export function feedItem(log: ChangeLog, ctx: FeedContext): FeedItem {
         html += "</li>";
       }
       const more = refs.length - FEED_NAMES_PER_GROUP;
-      if (more > 0) html += `<li><a href="${escapeHtml(link)}">and ${more} more</a></li>`;
+      if (more > 0)
+        html += `<li><a href="${escapeHtml(link)}">and ${formatCount(more)} more</a></li>`;
       html += "</ul>";
     };
     group("Added", set.added);

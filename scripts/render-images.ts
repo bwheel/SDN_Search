@@ -1,5 +1,5 @@
 // Renders the site's PNG images from their sources with headless Chromium:
-//   site-public/favicon.svg     → favicon-32.png, apple-touch-icon.png,
+//   public/favicon.svg     → favicon-32.png, apple-touch-icon.png,
 //                                 icon-192.png, icon-512.png
 //   scripts/images/og.html      → og-image.png (1200×630, Open Graph)
 //
@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const root = new URL("../", import.meta.url).pathname;
-const out = (file: string) => join(root, "site-public", file);
+const out = (file: string) => join(root, "public", file);
 
 const browser = await chromium.launch();
 try {
@@ -34,13 +34,13 @@ try {
     );
     await page.screenshot({ path: out(icon.file), omitBackground: !icon.pad });
     await page.close();
-    console.log(`site-public/${icon.file}`);
+    console.log(`public/${icon.file}`);
   }
 
   const og = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await og.goto(pathToFileURL(join(root, "scripts/images/og.html")).href);
   await og.screenshot({ path: out("og-image.png") });
-  console.log("site-public/og-image.png");
+  console.log("public/og-image.png");
 } finally {
   await browser.close();
 }

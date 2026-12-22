@@ -14,6 +14,7 @@ import {
   inboundRelations,
   orderedNames,
   scriptName,
+  sortedByName,
   splitFacts,
 } from "../../src/lib/entity-view.ts";
 import { FEED_NAMES_PER_GROUP, feedItem } from "../../src/lib/feed.ts";
@@ -125,6 +126,37 @@ describe("labels", () => {
     );
     expect(countsText(counts)).toBe("+1 \u22120 ~1");
     expect(countsWords(counts)).toBe("1 added, 0 removed, 1 changed");
+  });
+
+  it("groups thousands in counts", () => {
+    const counts = { added: 1511, removed: 800, modified: 4532 };
+    expect(countsText(counts)).toBe("+1,511 \u2212800 ~4,532");
+    expect(countsWords(counts)).toBe("1,511 added, 800 removed, 4,532 changed");
+  });
+
+  it("sorts change-log names alphabetically, ignoring case, accents and punctuation", () => {
+    const refs = [
+      { id: "ofac-sdn:8", name: "'ABD AL-NASIR, Hajji" },
+      { id: "ofac-sdn:5", name: "zeta trading" },
+      { id: "ofac-sdn:1", name: "FLEET 10 LIMITED" },
+      { id: "ofac-sdn:4", name: "Émile BANK" },
+      { id: "ofac-sdn:2", name: "FLEET 2 LIMITED" },
+      { id: "ofac-sdn:9", name: "ALPHA" },
+      { id: "ofac-sdn:3", name: "ALPHA" },
+      { id: "ofac-sdn:7", name: "alpha" },
+    ];
+    expect(sortedByName(refs).map((r) => r.id)).toEqual([
+      "ofac-sdn:8",
+      "ofac-sdn:3",
+      "ofac-sdn:9",
+      "ofac-sdn:7",
+      "ofac-sdn:4",
+      "ofac-sdn:2",
+      "ofac-sdn:1",
+      "ofac-sdn:5",
+    ]);
+    // The input is left as it was.
+    expect(refs[0]?.id).toBe("ofac-sdn:8");
   });
 
   it("names scripts in English, spelling out Chinese", () => {

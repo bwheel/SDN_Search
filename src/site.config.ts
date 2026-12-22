@@ -13,8 +13,9 @@ export const site = {
    */
   refreshSchedule: "every day at about 23:00 UTC",
   /**
-   * GoatCounter site code, e.g. "sss" for sss.goatcounter.com. Unset until
-   * Phase 7 adds analytics; the Privacy page describes whichever is true.
+   * GoatCounter site code, e.g. "sss" for sss.goatcounter.com (PLAN.md §7.4).
+   * Unset: no analytics at all. Set: every page counts its path once loaded
+   * (src/lib/analytics.ts), and the Privacy page describes it.
    */
   goatcounter: undefined as string | undefined,
   /** Browser UI colors (meta theme-color), matching --color-bg in tokens.css. */

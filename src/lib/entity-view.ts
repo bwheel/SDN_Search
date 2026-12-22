@@ -3,6 +3,7 @@
 // change logs, and the words used for fields, facts and names. Pure functions
 // only; src/lib/entity-data.ts loads the data and calls them at build time.
 
+import { formatCount } from "./format.ts";
 import type { ChangeLog, ChangeSet, Entity, Fact, Name, NameType } from "./schema.ts";
 
 /** Append to the list under `key`, creating it if needed. */
@@ -116,13 +117,35 @@ export const changeCounts = (set: ChangeSet): ChangeCounts => ({
   modified: set.modified.length,
 });
 
-/** Signed counts as in the commit messages: "+12 −3 ~41". */
+/** Signed counts, as in the commit messages but grouped: "+1,511 −3 ~41". */
 export const countsText = (c: ChangeCounts): string =>
-  `+${c.added} \u2212${c.removed} ~${c.modified}`;
+  `+${formatCount(c.added)} \u2212${formatCount(c.removed)} ~${formatCount(c.modified)}`;
 
-/** The same in words: "12 added, 3 removed, 41 changed". */
+/** The same in words: "1,511 added, 3 removed, 41 changed". */
 export const countsWords = (c: ChangeCounts): string =>
-  `${c.added} added, ${c.removed} removed, ${c.modified} changed`;
+  `${formatCount(c.added)} added, ${formatCount(c.removed)} removed, ${formatCount(c.modified)} changed`;
+
+// Case, accents and punctuation ignored ("'ABD AL-NASIR" files under A);
+// numbers compared as numbers ("FLEET 2" before "FLEET 10").
+const nameCollator = new Intl.Collator("en", {
+  sensitivity: "base",
+  numeric: true,
+  ignorePunctuation: true,
+});
+
+/**
+ * Change-log entries in alphabetical order of name, for the per-date change
+ * page (§19.6.4): a large update is far easier to scan by name than in id
+ * order. Ties fall back to the exact name, then the id, so the order is stable.
+ */
+export function sortedByName<T extends { id: string; name: string }>(refs: readonly T[]): T[] {
+  return [...refs].sort(
+    (a, b) =>
+      nameCollator.compare(a.name, b.name) ||
+      (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
+}
 
 // ── Names ─────────────────────────────────────────────────────────────────
 
