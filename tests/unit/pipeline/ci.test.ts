@@ -1,5 +1,5 @@
 // The workflow helpers in pipeline/ci/ (PLAN.md §4, §5.4, §9): the refresh
-// plan and heartbeat, the failure issue, and the site size report.
+// plan, the failure issue, and the site size report.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -7,15 +7,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FAILURE_LABEL, failureIssueBody, logExcerpt } from "../../../pipeline/ci/failure-issue.ts";
 import {
-  ageInDays,
   dataCommitMessage,
-  HEARTBEAT_AFTER_DAYS,
-  needsHeartbeat,
   parseRefreshReport,
   planRefresh,
   planSummary,
   type RefreshReport,
-  touchLastChecked,
 } from "../../../pipeline/ci/refresh-plan.ts";
 import {
   classify,
@@ -28,12 +24,9 @@ import {
 import { ofacSdn } from "../../../pipeline/datasets/ofac-sdn/adapter.ts";
 import { assembleFixture } from "../../../pipeline/datasets/ofac-sdn/fixture.ts";
 import { type RefreshSummary, runRefresh } from "../../../pipeline/refresh.ts";
-import { readMeta } from "../../../pipeline/snapshot.ts";
 import { tempDir } from "../helpers.ts";
 
-const DAY = 86_400_000;
 const NOW = new Date("2026-12-21T23:05:00Z");
-const daysAgo = (d: number, extraMs = 0) => new Date(NOW.getTime() - d * DAY - extraMs);
 
 function summary(over: Partial<RefreshSummary> = {}): RefreshSummary {
   return {
@@ -48,25 +41,6 @@ function summary(over: Partial<RefreshSummary> = {}): RefreshSummary {
   };
 }
 const report = (...datasets: RefreshSummary[]): RefreshReport => ({ outDir: "/x", datasets });
-
-describe("heartbeat age", () => {
-  it("counts whole days", () => {
-    expect(ageInDays(daysAgo(0), NOW)).toBe(0);
-    expect(ageInDays(daysAgo(45, -1), NOW)).toBe(44);
-    expect(ageInDays(daysAgo(45), NOW)).toBe(45);
-    expect(ageInDays(daysAgo(46, 1), NOW)).toBe(46);
-  });
-
-  it("is due only when the last commit is more than 45 days old", () => {
-    expect(HEARTBEAT_AFTER_DAYS).toBe(45);
-    expect(needsHeartbeat(daysAgo(10), NOW)).toBe(false);
-    expect(needsHeartbeat(daysAgo(45), NOW)).toBe(false);
-    expect(needsHeartbeat(daysAgo(45, 1), NOW)).toBe(true);
-    expect(needsHeartbeat(daysAgo(59), NOW)).toBe(true);
-    expect(needsHeartbeat(null, NOW)).toBe(false);
-    expect(needsHeartbeat(daysAgo(8), NOW, 7)).toBe(true);
-  });
-});
 
 describe("refresh summary handling", () => {
   it("parses the refresh CLI's JSON and rejects anything else", () => {
@@ -104,63 +78,45 @@ describe("refresh summary handling", () => {
     const plan = planRefresh({
       report: report(updated),
       dirty: true,
-      lastCommitAt: daysAgo(1),
-      now: NOW,
     });
     expect(plan).toMatchObject({
       action: "commit",
       deploy: true,
       message: "ofac-sdn: data as of 2026-12-19 (+12 −3 ~41)",
-      ageDays: 1,
     });
     const baseline = summary({ status: "baseline", commitMessage: "ofac-sdn: baseline, …" });
-    expect(
-      planRefresh({ report: report(baseline), dirty: true, lastCommitAt: null, now: NOW }),
-    ).toMatchObject({ action: "commit", deploy: true, ageDays: null });
+    expect(planRefresh({ report: report(baseline), dirty: true })).toMatchObject({
+      action: "commit",
+      deploy: true,
+    });
   });
 
-  it("commits a republished source's Last-Modified without deploying", () => {
-    const same = summary({
-      status: "same-content",
-      commitMessage: "ofac-sdn: data as of 2026-12-18 republished unchanged (Last-Modified …)",
-    });
-    expect(
-      planRefresh({ report: report(same), dirty: true, lastCommitAt: daysAgo(2), now: NOW }),
-    ).toMatchObject({
-      action: "commit",
-      deploy: false,
-      message: same.commitMessage,
-    });
+  it("commits and deploys the check date when nothing changed", () => {
+    for (const status of ["unchanged", "same-content"] as const) {
+      const quiet = summary({ status, commitMessage: "ofac-sdn: checked 2026-12-21, no change" });
+      expect(planRefresh({ report: report(quiet), dirty: true })).toMatchObject({
+        action: "commit",
+        deploy: true,
+        message: quiet.commitMessage,
+      });
+    }
   });
 
   it("falls back to a generic message for changes without one", () => {
     const plan = planRefresh({
       report: report(summary()),
       dirty: true,
-      lastCommitAt: daysAgo(2),
-      now: NOW,
     });
     expect(plan.message).toBe("data: refresh (ofac-sdn unchanged)");
-    expect(plan.deploy).toBe(false);
+    expect(plan.deploy).toBe(true);
   });
 
-  it("writes a heartbeat after 45 days without a commit, and nothing before", () => {
-    const quiet = report(summary());
-    expect(
-      planRefresh({ report: quiet, dirty: false, lastCommitAt: daysAgo(45), now: NOW }),
-    ).toMatchObject({
+  it("does nothing when the refresh wrote nothing", () => {
+    expect(planRefresh({ report: report(summary()), dirty: false })).toEqual({
       action: "none",
       deploy: false,
       message: null,
-      reason: "no change; the data branch was last committed 45 days ago",
-    });
-    expect(
-      planRefresh({ report: quiet, dirty: false, lastCommitAt: daysAgo(46), now: NOW }),
-    ).toMatchObject({
-      action: "heartbeat",
-      deploy: false,
-      message: "heartbeat: no data change in 46 days (checked 2026-12-21)",
-      ageDays: 46,
+      reason: "nothing written",
     });
   });
 
@@ -170,9 +126,9 @@ describe("refresh summary handling", () => {
       reason: "sanity checks failed",
       error: "sanity checks failed",
     });
-    expect(() =>
-      planRefresh({ report: report(failed), dirty: true, lastCommitAt: daysAgo(1), now: NOW }),
-    ).toThrow(/refresh failed for ofac-sdn/);
+    expect(() => planRefresh({ report: report(failed), dirty: true })).toThrow(
+      /refresh failed for ofac-sdn/,
+    );
   });
 
   it("summarizes the run for the job page", () => {
@@ -186,8 +142,6 @@ describe("refresh summary handling", () => {
     const plan = planRefresh({
       report: report(updated),
       dirty: true,
-      lastCommitAt: daysAgo(1),
-      now: NOW,
     });
     const md = planSummary(report(updated), plan);
     expect(md).toContain(
@@ -198,8 +152,8 @@ describe("refresh summary handling", () => {
   });
 });
 
-/** A snapshot from the fixture in a fresh git repository, last committed `age` days before NOW. */
-async function snapshotRepo(ageDays: number) {
+/** A snapshot from the fixture in a fresh git repository. */
+async function snapshotRepo() {
   const dir = await tempDir();
   const source = join(dir, "v1.xml");
   await writeFile(source, await assembleFixture(["person", "vessel"], "2026-11-27"));
@@ -211,15 +165,12 @@ async function snapshotRepo(ageDays: number) {
     sanity: { maxCountChangePct: 100, maxChangedPct: 100 },
     now: () => new Date("2026-11-27T23:00:00Z"),
   });
-  const date = daysAgo(ageDays).toISOString();
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "test",
     GIT_AUTHOR_EMAIL: "test@example.invalid",
     GIT_COMMITTER_NAME: "test",
     GIT_COMMITTER_EMAIL: "test@example.invalid",
-    GIT_AUTHOR_DATE: date,
-    GIT_COMMITTER_DATE: date,
   };
   const git = (...args: string[]) =>
     execFileSync("git", ["-C", repo, ...args], { env, encoding: "utf8" });
@@ -245,8 +196,6 @@ function runPlanCli(dir: string, repo: string, reportJson: RefreshReport) {
         repo,
         "--message-file",
         messageFile,
-        "--now",
-        NOW.toISOString(),
       ],
       {
         encoding: "utf8",
@@ -258,31 +207,17 @@ function runPlanCli(dir: string, repo: string, reportJson: RefreshReport) {
 }
 
 describe("refresh-plan CLI on a data checkout", () => {
-  it("writes the heartbeat into meta.json when the branch is too old", async () => {
-    const { dir, repo, git } = await snapshotRepo(50);
-    const before = await readMeta(repo, "ofac-sdn");
-    const { result, output, messageFile } = await runPlanCli(dir, repo, report(summary()));
-    expect(result.status, result.stderr).toBe(0);
-    expect(await readFile(output, "utf8")).toBe("action=heartbeat\ndeploy=false\nage-days=50\n");
-    expect(await readFile(messageFile, "utf8")).toBe(
-      "heartbeat: no data change in 50 days (checked 2026-12-21)\n",
-    );
-    const after = await readMeta(repo, "ofac-sdn");
-    expect(after).toEqual({ ...before, lastChecked: NOW.toISOString() });
-    expect(git("status", "--porcelain").trim()).toBe("M datasets/ofac-sdn/meta.json");
-  });
-
-  it("does nothing when the branch is recent and nothing changed", async () => {
-    const { dir, repo, git } = await snapshotRepo(3);
+  it("does nothing when the checkout is clean", async () => {
+    const { dir, repo, git } = await snapshotRepo();
     const { result, output, stepSummary } = await runPlanCli(dir, repo, report(summary()));
     expect(result.status, result.stderr).toBe(0);
-    expect(await readFile(output, "utf8")).toBe("action=none\ndeploy=false\nage-days=3\n");
+    expect(await readFile(output, "utf8")).toBe("action=none\ndeploy=false\n");
     expect(await readFile(stepSummary, "utf8")).toContain("**Plan:** none");
     expect(git("status", "--porcelain")).toBe("");
   });
 
   it("commits what the refresh wrote, with its message", async () => {
-    const { dir, repo } = await snapshotRepo(1);
+    const { dir, repo } = await snapshotRepo();
     await mkdir(join(repo, "changes"), { recursive: true });
     await writeFile(join(repo, "changes", "2026-12-19.json"), "{}\n");
     const updated = summary({
@@ -291,17 +226,10 @@ describe("refresh-plan CLI on a data checkout", () => {
     });
     const { result, output, messageFile } = await runPlanCli(dir, repo, report(updated));
     expect(result.status, result.stderr).toBe(0);
-    expect(await readFile(output, "utf8")).toBe("action=commit\ndeploy=true\nage-days=1\n");
+    expect(await readFile(output, "utf8")).toBe("action=commit\ndeploy=true\n");
     expect(await readFile(messageFile, "utf8")).toBe(
       "ofac-sdn: data as of 2026-12-19 (+1 −0 ~0)\n",
     );
-  });
-
-  it("updates lastChecked only where a meta.json exists", async () => {
-    const dir = await tempDir();
-    expect(await touchLastChecked(dir, NOW)).toEqual([]);
-    await mkdir(join(dir, "datasets", "empty"), { recursive: true });
-    expect(await touchLastChecked(dir, NOW)).toEqual([]);
   });
 });
 

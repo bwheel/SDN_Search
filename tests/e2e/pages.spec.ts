@@ -83,11 +83,25 @@ test("the skip link is the first tab stop and moves focus to main", async ({ pag
   await expect(page.getByRole("main")).toBeFocused();
 });
 
-test("the footer shows the data date of each dataset", async ({ page }) => {
+test("the footer shows each dataset's data date and last check", async ({ page }) => {
   await page.goto("./");
-  const time = page.getByRole("contentinfo").locator("time");
-  await expect(time).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
-  await expect(time).toHaveText(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText(
+    /data as of [A-Z][a-z]+ \d{1,2}, \d{4}, last checked for updates [A-Z][a-z]+ \d{1,2}, \d{4}\./,
+  );
+  const times = footer.locator("time");
+  await expect(times).toHaveCount(2);
+  await expect(times.nth(0)).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
+  await expect(times.nth(1)).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/);
+});
+
+test("the Data pages show when each list was last checked", async ({ page }) => {
+  await page.goto("data/");
+  await expect(page.getByRole("main")).toContainText(
+    /Last checked for updates [A-Z][a-z]+ \d{1,2}, \d{4}/,
+  );
+  await page.goto("data/ofac-sdn/");
+  await expect(page.locator("dt", { hasText: "Last checked" })).toBeVisible();
 });
 
 test("narrow screens do not scroll sideways", async ({ page }) => {
