@@ -1,4 +1,4 @@
-# Super Sanctions Search
+# Sanctions Search
 
 A free, private search of sanctions lists, starting with the US Treasury's
 [OFAC Specially Designated Nationals (SDN) List](https://ofac.treasury.gov/specially-designated-nationals-and-blocked-persons-list-sdn-human-readable-lists).

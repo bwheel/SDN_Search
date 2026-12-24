@@ -63,7 +63,7 @@ test("the sitemap lists site, change and live entity pages, not the 404 page or 
 
 test("the web manifest and icons are served", async ({ request }) => {
   const manifest = await (await request.get("manifest.webmanifest")).json();
-  expect(manifest.name).toBe("Super Sanctions Search");
+  expect(manifest.name).toBe("Sanctions Search");
   expect(manifest.start_url).toBe("/SDN_Search/");
   for (const icon of manifest.icons as { src: string }[]) {
     expect((await request.get(sitePath(icon.src))).ok(), icon.src).toBe(true);
