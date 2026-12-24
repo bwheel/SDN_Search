@@ -1,8 +1,8 @@
 {
-  "name": "super-sanctions-search",
+  "name": "sanctions-search",
   "version": "0.0.0",
   "private": true,
-  "description": "Super Sanctions Search: a free, static, privacy-preserving search for sanctions lists.",
+  "description": "Sanctions Search: a free, static, privacy-preserving search for sanctions lists.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.30.1",

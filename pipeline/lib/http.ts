@@ -10,7 +10,7 @@ import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 
 /** Generic client name: no personal details go to outside services. */
-export const USER_AGENT = "super-sanctions-search-pipeline";
+export const USER_AGENT = "sanctions-search-pipeline";
 
 const RETRIES = 3;
 

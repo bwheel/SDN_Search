@@ -1,4 +1,4 @@
-# Super Sanctions Search — Rewrite Plan
+# Sanctions Search — Rewrite Plan
 
 Status: **launched 2026-12-22** (Phase 0–7 done, §13–§20) · Written 2026-12-20
 
@@ -25,7 +25,7 @@ New in this rewrite:
 
 | Topic | Decision |
 |---|---|
-| Name | **Super Sanctions Search** (repo / URL stay `SDN_Search` for now) |
+| Name | **Sanctions Search** (renamed from "Super Sanctions Search" on 2026-12-24; repo / URL stay `SDN_Search` for now) |
 | Access | Web search UI · shareable entity pages · downloadable data (JSON, CSV). No server API. |
 | Where search runs | **In the browser.** Queries never leave the device. |
 | Matching | **Fuzzy + scored**: tolerant of typos and transliteration, ranked 0–100, with an explanation of each match |
