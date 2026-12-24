@@ -15,10 +15,11 @@ const datasets = await getDatasets();
           <>
             {i > 0 && " · "}
             <a href={url(`data/${d.id}/`)}>{d.shortTitle}</a> data as of{" "}
-            <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>
+            <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>, last checked for updates{" "}
+            <time datetime={d.meta.lastChecked}>{formatDate(d.meta.lastChecked)}</time>
           </>
         ))
-      }. Checked for updates {site.refreshSchedule}.
+      }.
     </p>
     <p class="disclaimer">
       An independent project, not affiliated with OFAC, the U.S. Treasury or any government. Not legal

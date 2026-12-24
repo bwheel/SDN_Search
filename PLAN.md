@@ -93,8 +93,8 @@ Defaults I chose without asking (flag any you disagree with):
 Key points:
 
 - **Two branches:** `master` holds code; `data` (orphan) holds normalized snapshots and change logs. Builds combine the two.
-- **Gotcha handled:** pushes made with `GITHUB_TOKEN` don't trigger other workflows, and the `data` branch has no workflow files. So `refresh.yml` calls `deploy.yml` directly as a reusable workflow (`workflow_call`) when data changed.
-- **Gotcha handled:** GitHub disables scheduled workflows after 60 days without repo activity. Data commits normally keep the repo active. As a backstop, `refresh.yml` commits a heartbeat (`lastChecked` in `meta.json`) to `data` if its last commit is more than 45 days old.
+- **Gotcha handled:** pushes made with `GITHUB_TOKEN` don't trigger other workflows, and the `data` branch has no workflow files. So `refresh.yml` calls `deploy.yml` directly as a reusable workflow (`workflow_call`).
+- **Gotcha handled:** GitHub disables scheduled workflows after 60 days without repo activity. `refresh.yml` commits the date of every successful check to `data`, which keeps the repo active (§21).
 
 ## 5. Data model and pipeline
 
@@ -158,8 +158,8 @@ The raw 111 MB XML is **not** committed. Its sha256 and `Last-Modified` are reco
 
 ### 5.4 Refresh steps
 
-1. **Check:** `HEAD` (or conditional `GET` with `If-Modified-Since`). If unchanged, exit successfully.
-2. **Fetch:** stream to disk. If the sha256 matches the previous one, exit (only the timestamp changed).
+1. **Check:** `HEAD` (or conditional `GET` with `If-Modified-Since`). If unchanged, record `lastChecked` and stop.
+2. **Fetch:** stream to disk. If the sha256 matches the previous one, record `lastChecked` and the new timestamp and stop.
 3. **Parse:** streaming SAX parser (`saxes`) to keep memory flat on 111 MB. Resolve `referenceValues`, map feature types to `facts` and `identifiers`.
 4. **Validate:** every entity passes the zod schema; any parse or validation error fails the job.
 5. **Sanity checks** (block deploy on failure):
@@ -305,7 +305,7 @@ plans/    (follow-up plans after launch)
 | Workflow | Triggers | Does | Permissions |
 |---|---|---|---|
 | `ci.yml` | PRs, push to `master` | Biome, typecheck, unit + golden tests, build **with fixture data**, Playwright + axe (light & dark) | `contents: read` |
-| `refresh.yml` | `schedule` daily (~23:00 UTC, after the US business day), `workflow_dispatch` (`force` input) | §5.4; heartbeat; failure issue; calls `deploy.yml` if changed | `contents: write`, `issues: write` (+ deploy's) |
+| `refresh.yml` | `schedule` daily (~23:00 UTC, after the US business day), `workflow_dispatch` (`force` input) | §5.4; failure issue; calls `deploy.yml` after every successful check (§21) | `contents: write`, `issues: write` (+ deploy's) |
 | `deploy.yml` | push to `master`, `workflow_call`, `workflow_dispatch` | Checkout `master` + `data`, build full site, smoke E2E against the build, `upload-pages-artifact` → `deploy-pages` | `pages: write`, `id-token: write` |
 
 All workflows deploying to Pages share the concurrency group `pages`, so only one deploy runs at a time. Actions are pinned to current major versions, and Dependabot is enabled for npm and Actions.
@@ -370,7 +370,7 @@ The live site stays on its September 2025 data until Phase 7. Optionally, a quic
 | Search index too large for a fast first search | Tiered loading; measured in Phase 0 with a fallback design |
 | Astro build time or memory with ~20k pages (and growing with datasets) | Measured in Phase 0. Fallbacks: raise the Node heap, render entity pages in a custom loop, or move entity rendering into the pipeline. |
 | OFAC changes its URL or XML format | zod validation + sanity checks block bad deploys; a failure issue alerts you; the last good site stays live |
-| Scheduled job auto-disabled after 60 days of inactivity | Heartbeat commit to `data` |
+| Scheduled job auto-disabled after 60 days of inactivity | Daily commit of the check date to `data` (§21) |
 | GitHub Pages limits (1 GB site, ~100 GB/month bandwidth, soft) | Well within limits now; monitor as datasets are added |
 | Being mistaken for an official or affiliated source | Disclaimer on About and in the footer; "verify on the official source" link on every entity; no government branding |
 | Delisted people staying in search engines | Tombstones carry no details, are `noindex`, and are excluded from the sitemap |
@@ -1433,3 +1433,16 @@ Each step below was approved on its own.
 - Status line at the top: launched; Phase 0–7 checked in §11.
 - §7.4: GoatCounter is an inline beacon, off until a site code is set.
 - §8: the layout lists `docs/` (README screenshot) and `public/` as it now is.
+
+## 21. Last check date (2026-12-24)
+
+The site shows when each list was last checked, even if nothing changed. Decisions:
+
+| Question | Decision |
+|---|---|
+| How the date reaches the site | **Commit and deploy after every successful check.** Replaces "same content: commit, no deploy" (§19.1) and the 45-day heartbeat (§19.2), which the daily commit makes redundant. |
+| Where | **The footer of every page and the Data pages.** |
+| Format | **Date only, in UTC.** The first two scheduled runs started at 03:15 and 03:07 UTC, about four hours after the 23:05 cron, so the site now says "every day" instead of "every day at about 23:00 UTC". |
+
+- `pipeline/refresh.ts` writes `lastChecked` on every successful run. With no new data the commit is `ofac-sdn: checked 2026-12-24, no change` and changes only `meta.json`.
+- A failed check writes nothing, so the date stays at the last successful check.

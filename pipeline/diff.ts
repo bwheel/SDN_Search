@@ -158,3 +158,7 @@ export const baselineCommitMessage = (dataset: string, dataAsOf: string, entityC
 /** "ofac-sdn: data as of 2026-12-18 republished unchanged (Last-Modified …)" */
 export const republishedCommitMessage = (dataset: string, dataAsOf: string, lastModified: string) =>
   `${dataset}: data as of ${dataAsOf} republished unchanged (Last-Modified ${lastModified})`;
+
+/** "ofac-sdn: checked 2026-12-24, no change" */
+export const checkedCommitMessage = (dataset: string, checkedAt: string) =>
+  `${dataset}: checked ${checkedAt.slice(0, 10)}, no change`;

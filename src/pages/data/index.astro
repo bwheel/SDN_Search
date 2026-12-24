@@ -12,7 +12,7 @@ const datasets = await getDatasets();
 <BaseLayout title="Data & downloads" description="Download the full sanctions lists as JSON and CSV, free. Sources, update schedule, file formats and how to open the CSVs in Excel.">
   <h1>Data &amp; downloads</h1>
   <p class="lead">
-    Every list searched here can be downloaded in full, free, as JSON and CSV. The files are rebuilt
+    Every list searched here can be downloaded in full, free, as JSON and CSV. The data is updated
     whenever the publisher releases a new version.
   </p>
 
@@ -26,6 +26,8 @@ const datasets = await getDatasets();
             Published by <a href={d.publisher.url}>{d.publisher.name}</a>.<br />
             {formatCount(d.meta.entityCount)} entries · data as of{" "}
             <time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time>
+            <br />Last checked for updates{" "}
+            <time datetime={d.meta.lastChecked}>{formatDate(d.meta.lastChecked)}</time>
           </p>
           <p><a href={url(`data/${d.id}/`)}>Downloads and field reference<span class="visually-hidden"> for {d.shortTitle}</span></a></p>
         </li>
@@ -107,8 +109,8 @@ const datasets = await getDatasets();
     <p>
       Each source is checked {site.refreshSchedule}. When the publisher has released a new version,
       the data is checked, <a href={url("changes/")}>changes since the previous version</a> are
-      recorded (also as an RSS feed), and the site and these files are rebuilt. When nothing has changed, the files stay as they are. The publisher's own
-      “data as of” date is shown on each list's page and at the bottom of every page.
+      recorded (also as an RSS feed), and the site and these files are updated. When nothing has changed, only the date of the check is updated. The publisher's own
+      “data as of” date and the date of our last check (in UTC) are shown on each list's page and at the bottom of every page.
     </p>
 
     <h2>Using the data</h2>

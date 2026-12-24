@@ -115,9 +115,36 @@ describe("runRefresh with local sources", () => {
     const again = await refresh(out, v1, "2026-11-28");
     expect(again.status).toBe("same-content");
     expect(again.dataAsOf).toBe("2026-11-27");
-    // Nothing written, so nothing to commit.
-    expect(again.commitMessage).toBeUndefined();
-    expect((await readMeta(out, "ofac-sdn"))?.lastChecked).toBe("2026-11-27T23:00:00.000Z");
+    expect(again.commitMessage).toBe("ofac-sdn: checked 2026-11-28, no change");
+    expect((await readMeta(out, "ofac-sdn"))?.lastChecked).toBe("2026-11-28T23:00:00.000Z");
+  });
+
+  it("records only the check when the source reports no update", async () => {
+    const dir = await tempDir();
+    const out = join(dir, "snapshot");
+    const v1 = await writeSource(dir, "v1.xml", await assembleFixture(V1, "2026-11-27"));
+    await refresh(out, v1, "2026-11-27");
+    const before = await readMeta(out, "ofac-sdn");
+    const checked = await runRefresh({
+      adapter: {
+        ...ofacSdn,
+        checkForUpdate: async () => ({ changed: false, reason: "Last-Modified unchanged" }),
+        fetch: async () => {
+          throw new Error("must not download");
+        },
+      },
+      outDir: out,
+      now: () => new Date("2026-11-28T23:00:00Z"),
+    });
+    expect(checked).toMatchObject({
+      status: "unchanged",
+      dataAsOf: "2026-11-27",
+      commitMessage: "ofac-sdn: checked 2026-11-28, no change",
+    });
+    expect(await readMeta(out, "ofac-sdn")).toEqual({
+      ...before,
+      lastChecked: "2026-11-28T23:00:00.000Z",
+    });
   });
 
   it("records a republished source's new Last-Modified, with a commit message", async () => {
