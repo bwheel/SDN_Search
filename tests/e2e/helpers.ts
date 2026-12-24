@@ -11,7 +11,7 @@ interface Route {
 
 /** Every route template the site has (PLAN.md §7.1), relative to the base URL. */
 export const ROUTES: readonly Route[] = [
-  { path: "./", name: "home", h1: "Super Sanctions Search" },
+  { path: "./", name: "home", h1: "Sanctions Search" },
   { path: "about/", name: "about", h1: "About" },
   { path: "help/", name: "how to search", h1: "How to search" },
   { path: "privacy/", name: "privacy", h1: "Privacy" },

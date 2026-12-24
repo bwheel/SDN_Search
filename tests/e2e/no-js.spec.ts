@@ -34,7 +34,7 @@ test("nav links work without JavaScript", async ({ page }) => {
     ["Data", "Data & downloads"],
     ["How to search", "How to search"],
     ["About", "About"],
-    ["Search", "Super Sanctions Search"],
+    ["Search", "Sanctions Search"],
   ] as const) {
     await nav.getByRole("link", { name: link, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);

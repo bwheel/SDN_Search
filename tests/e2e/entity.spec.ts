@@ -12,7 +12,7 @@ const rows = (page: Page, name: string) => section(page, name).locator("tbody tr
 test.describe("entity page", () => {
   test("the header names the entry, its list and the official record", async ({ page }) => {
     await page.goto("entity/ofac-sdn/1001/");
-    await expect(page).toHaveTitle("SAMPLE, Johnathan Quincy · Super Sanctions Search");
+    await expect(page).toHaveTitle("SAMPLE, Johnathan Quincy · Sanctions Search");
     await expect(page.locator(".entity-badge")).toHaveText("Person");
     const facts = page.locator(".entity-head dl");
     await expect(facts).toContainText("ProgramsIRAN-EO13902, SDGT");
@@ -180,9 +180,7 @@ test.describe("tombstone", () => {
   }) => {
     const response = await page.goto("entity/ofac-sdn/1010/");
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(
-      "FORMER EXAMPLE ENTERPRISES S.A. (removed) · Super Sanctions Search",
-    );
+    await expect(page).toHaveTitle("FORMER EXAMPLE ENTERPRISES S.A. (removed) · Sanctions Search");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(page.getByRole("main")).toContainText(

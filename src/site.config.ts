@@ -2,7 +2,7 @@
 // components read these instead of repeating them.
 
 export const site = {
-  name: "Super Sanctions Search",
+  name: "Sanctions Search",
   shortName: "Sanctions Search",
   description:
     "Free, private search of the OFAC SDN sanctions list. Fuzzy name matching, ID numbers and addresses, updated daily. Searches never leave your device.",
