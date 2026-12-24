@@ -1,6 +1,6 @@
 # Plan: Dependabot security alerts and security updates
 
-Status: **not started, optional** · From PLAN.md §20.4, open item 5 · Written 2026-12-22
+Status: **deferred until the site has its new URL** (PLAN.md §22), optional · From PLAN.md §20.4, open item 5 · Written 2026-12-22
 
 ## Goal
 

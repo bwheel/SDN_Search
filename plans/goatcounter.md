@@ -1,6 +1,6 @@
 # Plan: turn on GoatCounter page-view counting
 
-Status: **waiting for the account** · From PLAN.md §20.4, open item 4 (§7.4, §20.1) · Written 2026-12-22
+Status: **deferred until the site has its new URL** (PLAN.md §22), then needs the account · From PLAN.md §20.4, open item 4 (§7.4, §20.1) · Written 2026-12-22
 
 ## Goal
 

@@ -1,6 +1,9 @@
 # Sanctions Search — Rewrite Plan
 
-Status: **launched 2026-12-22** (Phase 0–7 done, §13–§20) · Written 2026-12-20
+Status: **closed 2026-12-24** (launched 2026-12-22; Phase 0–7 done, §13–§21) · Written 2026-12-20
+
+The rewrite is finished. This file stays as the design record: comments across the code cite its sections.
+What was left for later is in §22.
 
 A full rewrite of SDN Search: a free, static, privacy-preserving website to search
 sanctions lists, starting with the OFAC SDN list, refreshed automatically every day.
@@ -359,7 +362,7 @@ Each phase ends with a PR into the `rewrite` branch. `rewrite` merges to `master
   - Merge `rewrite` → `master`, first production deploy, verify the live site.
   - Delete the `gh_pages` branch and remove the old Python/static code.
   - New README (with screenshot), CONTRIBUTING (adding a dataset).
-  - Add GoatCounter once you've created the account.
+  - Add GoatCounter once you've created the account (deferred, §22).
 
 The live site stays on its September 2025 data until Phase 7. Optionally, a quick interim fix can deploy fresh data with the old app, using a corrected workflow, before the rewrite starts.
 
@@ -375,7 +378,7 @@ The live site stays on its September 2025 data until Phase 7. Optionally, a quic
 | Being mistaken for an official or affiliated source | Disclaimer on About and in the footer; "verify on the official source" link on every entity; no government branding |
 | Delisted people staying in search engines | Tombstones carry no details, are `noindex`, and are excluded from the sitemap |
 | Next dataset (UN, UK, EU, OFAC Consolidated …) | Out of scope for v1; CONTRIBUTING documents the adapter process. Each source's license or terms is checked before it is added. |
-| Custom domain / repo rename to match the new name | Deferred; possible later without code changes (base path is configurable) |
+| Custom domain / repo rename to match the new name | A better URL is the next project (§22); possible without code changes (base path is configurable) |
 
 ## 13. Phase 0 results (measured 2026-12-20)
 
@@ -1421,11 +1424,11 @@ Each step below was approved on its own.
 
 **Still to confirm or do after this PR:**
 
-1. **The first scheduled refresh,** 23:05 UTC on 2026-12-22 (the cron reached `master` at 03:12 UTC that day, so none has run yet). Check that it runs, commits to `data`, and deploys.
+1. **Done:** the first scheduled refreshes ran on 2026-12-23 and 2026-12-24 UTC and succeeded, with no new data. *As written at launch:* **the first scheduled refresh,** 23:05 UTC on 2026-12-22 (the cron reached `master` at 03:12 UTC that day, so none has run yet). Check that it runs, commits to `data`, and deploys.
 2. ~~**The Pages `source` field is still there.**~~ **Done 2026-12-22.** `PUT …/pages` with only `build_type=workflow` left `"source": {"branch": "gh_pages", "path": "/docs"}` in place. Sending `{"build_type": "workflow", "source": {"branch": "master", "path": "/"}}` replaced it: leaving `source` out does not remove it, so pointing it at `master` is the cleanest state available. Deploys still come from Actions, no legacy build ran, and the site kept answering 200.
-3. **Search engines** (plan: `plans/search-engines.md`): submit `https://bwheel.github.io/SDN_Search/sitemap-index.xml` in Google Search Console and Bing Webmaster Tools (§16.5.2, §18.5.4); it needs the owner's accounts. The site's `robots.txt` is not at the domain root, so crawlers do not read it there and the sitemap has to be submitted by hand.
-4. **GoatCounter** (plan: `plans/goatcounter.md`): set `site.goatcounter` once the account exists (§20.1).
-5. **Dependabot security updates and vulnerability alerts** (plan: `plans/dependabot-security.md`) are off in the repository settings (only version updates are configured). The plan does not ask for them; turning them on is optional.
+3. **Deferred (§22).** **Search engines** (plan: `plans/search-engines.md`): submit `https://bwheel.github.io/SDN_Search/sitemap-index.xml` in Google Search Console and Bing Webmaster Tools (§16.5.2, §18.5.4); it needs the owner's accounts. The site's `robots.txt` is not at the domain root, so crawlers do not read it there and the sitemap has to be submitted by hand.
+4. **Deferred (§22).** **GoatCounter** (plan: `plans/goatcounter.md`): set `site.goatcounter` once the account exists (§20.1).
+5. **Deferred (§22).** **Dependabot security updates and vulnerability alerts** (plan: `plans/dependabot-security.md`) are off in the repository settings (only version updates are configured). The plan does not ask for them; turning them on is optional.
 6. ~~The remote branches `phase-6` and `phase-7` are merged and can be deleted.~~ **Done 2026-12-22**, along with the local leftovers of the old app (§20.3, item 3).
 
 ### 20.5 Plan text brought up to date
@@ -1446,3 +1449,12 @@ The site shows when each list was last checked, even if nothing changed. Decisio
 
 - `pipeline/refresh.ts` writes `lastChecked` on every successful run. With no new data the commit is `ofac-sdn: checked 2026-12-24, no change` and changes only `meta.json`.
 - A failed check writes nothing, so the date stays at the last successful check.
+
+## 22. Closed (2026-12-24)
+
+The rewrite is complete and live. Left for later, by the owner's decision:
+
+1. **A better URL**, as its own project. It comes before the rest.
+2. **Search engines** (`plans/search-engines.md`): the property and sitemap belong to one address, so submit the new one.
+3. **GoatCounter** (`plans/goatcounter.md`).
+4. **Dependabot security alerts and updates** (`plans/dependabot-security.md`), optional.
