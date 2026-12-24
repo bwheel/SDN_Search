@@ -14,14 +14,11 @@ describe("toolchain pins", () => {
 });
 
 describe("workflows", () => {
-  it("refresh.yml runs at the time the site states (site.refreshSchedule)", async () => {
+  it("refresh.yml runs as often as the site states (site.refreshSchedule)", async () => {
     const { site } = await import("../../src/site.config.ts");
     const cron = /cron: "(\d+) (\d+) \* \* \*"/.exec(read(".github/workflows/refresh.yml"));
     expect(cron, "a daily cron").not.toBeNull();
-    const [minute, hour] = [Number(cron?.[1]), Number(cron?.[2])];
-    expect(site.refreshSchedule).toBe("every day at about 23:00 UTC");
-    expect(hour).toBe(23);
-    expect(minute).toBeLessThan(30);
+    expect(site.refreshSchedule).toBe("every day");
   });
 
   it("every Pages deploy shares the `pages` concurrency group and is never cancelled", () => {

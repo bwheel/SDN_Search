@@ -1,12 +1,13 @@
 name: Refresh data
 
-# Checks the sanctions lists for new data and, when there is some, commits the
-# new snapshot to the `data` branch and deploys the site (PLAN.md §4, §5.4, §9).
+# Checks the sanctions lists for new data, commits the result to the `data`
+# branch and deploys the site (PLAN.md §4, §5.4, §9).
 #
 # - Commits to `data` as github-actions[bot], with the refresh's own message
 #   (`ofac-sdn: data as of 2026-12-18 (+12 −3 ~41)`).
-# - When nothing changed for more than 45 days, commits a heartbeat so GitHub
-#   keeps this schedule enabled.
+# - When nothing changed, commits and deploys only the date of the check, which
+#   the site shows (`ofac-sdn: checked 2026-12-24, no change`). The daily commit
+#   also keeps GitHub from disabling this schedule after 60 days.
 # - Calls deploy.yml directly: pushes made with GITHUB_TOKEN start no other
 #   workflow, and the `data` branch has none.
 # - Opens or updates a `refresh-failure` issue when the refresh or the deploy
@@ -18,8 +19,8 @@ name: Refresh data
 
 on:
   schedule:
-    # About 23:00 UTC, after the US business day. The site says so:
-    # site.refreshSchedule in src/site.config.ts.
+    # After the US business day. GitHub often starts it hours late, so the site
+    # only says "every day" (site.refreshSchedule in src/site.config.ts).
     - cron: "5 23 * * *"
   workflow_dispatch:
     inputs:

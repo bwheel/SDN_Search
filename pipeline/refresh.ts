@@ -1,7 +1,7 @@
 // Refresh one dataset's snapshot (PLAN.md §5.4 steps 1–6):
 // check → fetch → parse → validate → sanity checks → diff → write.
 //
-// Committing to the `data` branch, the heartbeat, deploying and failure issues
+// Committing to the `data` branch, deploying and failure issues
 // are .github/workflows/refresh.yml with pipeline/ci/ (PLAN.md §5.4, §9).
 //
 // CLI: node pipeline/refresh.ts [--dataset ofac-sdn] [--out data/live]
@@ -17,6 +17,7 @@ import type { DatasetAdapter, RawSource } from "./datasets/types.ts";
 import {
   baselineCommitMessage,
   byEntityId,
+  checkedCommitMessage,
   commitMessage,
   diffCounts,
   diffEntities,
@@ -59,9 +60,9 @@ export interface RefreshOptions {
 }
 
 export type RefreshStatus =
-  /** The update check says nothing changed; nothing downloaded or written. */
+  /** The update check says nothing changed; only `lastChecked` is written. */
   | "unchanged"
-  /** Downloaded, but the bytes match the snapshot; only meta.json may change. */
+  /** Downloaded, but the bytes match the snapshot; only meta.json changes. */
   | "same-content"
   /** First snapshot of this dataset: no diff, no change log. */
   | "baseline"
@@ -89,8 +90,8 @@ export interface RefreshSummary {
   diff?: { added: number; removed: number; modified: number };
   changeLog?: string;
   /**
-   * Set whenever the snapshot was written: for the `data` branch commit
-   * (PLAN.md §5.4 step 7). Absent when nothing was written.
+   * For the `data` branch commit (PLAN.md §5.4 step 7). Every successful
+   * refresh writes at least `lastChecked`; absent only when it failed.
    */
   commitMessage?: string;
   sanity?: SanityResult;
@@ -168,7 +169,14 @@ export async function runRefresh(opts: RefreshOptions): Promise<RefreshSummary> 
     const check = await adapter.checkForUpdate(prevMeta);
     t.lap("check");
     log(`check: ${check.reason}`);
-    if (!check.changed && !force) return done("unchanged", check.reason);
+    if (prevMeta && !check.changed && !force) {
+      // The site shows when each list was last checked, so record it.
+      const lastChecked = now().toISOString();
+      await writeMeta(outDir, { ...prevMeta, lastChecked });
+      summary.dataAsOf = prevMeta.dataAsOf;
+      summary.commitMessage = checkedCommitMessage(adapter.id, lastChecked);
+      return done("unchanged", check.reason);
+    }
     raw = await adapter.fetch(join(opts.rawDir ?? RAW_DIR, adapter.id));
     t.lap("fetch");
     log(`fetched ${raw.bytes} bytes → ${raw.path}`);
@@ -177,13 +185,19 @@ export async function runRefresh(opts: RefreshOptions): Promise<RefreshSummary> 
   lastModified ??= raw.lastModified;
 
   if (prevMeta && raw.sha256 === prevMeta.sha256 && !force) {
-    // Same bytes under a new timestamp: remember the timestamp so the next
-    // check can stop at HEAD, and stop here.
+    // Same bytes: record the check, and the source's timestamp if it is new so
+    // the next check can stop at HEAD. Stop here.
+    const lastChecked = now().toISOString();
     summary.dataAsOf = prevMeta.dataAsOf;
-    if (lastModified && lastModified !== prevMeta.lastModified) {
-      await writeMeta(outDir, { ...prevMeta, lastModified, lastChecked: now().toISOString() });
-      summary.commitMessage = republishedCommitMessage(adapter.id, prevMeta.dataAsOf, lastModified);
-    }
+    await writeMeta(outDir, {
+      ...prevMeta,
+      ...(lastModified ? { lastModified } : {}),
+      lastChecked,
+    });
+    summary.commitMessage =
+      lastModified && lastModified !== prevMeta.lastModified
+        ? republishedCommitMessage(adapter.id, prevMeta.dataAsOf, lastModified)
+        : checkedCommitMessage(adapter.id, lastChecked);
     return done("same-content", "sha256 matches the previous snapshot");
   }
 

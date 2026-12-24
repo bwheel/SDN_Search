@@ -49,6 +49,8 @@ const base = url(`data/${d.id}/`);
     <dd><a href={d.publisher.url}>{d.publisher.name}</a></dd>
     <dt>Data as of</dt>
     <dd><time datetime={d.meta.dataAsOf}>{formatDate(d.meta.dataAsOf)}</time> (the publisher's date)</dd>
+    <dt>Last checked</dt>
+    <dd><time datetime={d.meta.lastChecked}>{formatDate(d.meta.lastChecked)}</time> (UTC)</dd>
     <dt>Entries</dt>
     <dd>{formatCount(d.meta.entityCount)}: {kinds.join(", ")}</dd>
     <dt>License</dt>
@@ -60,7 +62,7 @@ const base = url(`data/${d.id}/`);
       <br /><span class="muted small">SHA-256 <code class="hash">{d.meta.sha256}</code></span>
     </dd>
     <dt>Updates</dt>
-    <dd>Checked {site.refreshSchedule}; rebuilt only when the publisher releases a new version.</dd>
+    <dd>Checked {site.refreshSchedule}; the data changes only when the publisher releases a new version.</dd>
   </dl>
 
   <h2 id="downloads">Downloads</h2>
