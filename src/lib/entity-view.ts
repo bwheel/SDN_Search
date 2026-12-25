@@ -29,8 +29,8 @@ const byText = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity:
 /**
  * For each entity id, the other entries that name it in their relationships,
  * sorted by relationship type, then name. OFAC records almost every
- * relationship on one side only (PLAN.md §18), so without this an owner's page
- * would not show what it owns.
+ * relationship on one side only (9,325 of 9,365 in December 2026), so
+ * without this an owner's page would not show what it owns.
  */
 export function inboundRelations(entities: Iterable<Entity>): Map<string, InboundRelation[]> {
   const out = new Map<string, InboundRelation[]>();
@@ -135,7 +135,7 @@ const nameCollator = new Intl.Collator("en", {
 
 /**
  * Change-log entries in alphabetical order of name, for the per-date change
- * page (§19.6.4): a large update is far easier to scan by name than in id
+ * page: a large update is far easier to scan by name than in id
  * order. Ties fall back to the exact name, then the id, so the order is stable.
  */
 export function sortedByName<T extends { id: string; name: string }>(refs: readonly T[]): T[] {

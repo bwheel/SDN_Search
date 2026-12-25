@@ -1,4 +1,4 @@
-// The theme switch (PLAN.md §7.3, §10): three states, saved in localStorage,
+// The theme switch: three states, saved in localStorage,
 // applied before first paint, kept across pages and reloads.
 
 import { expect, type Page, test } from "@playwright/test";

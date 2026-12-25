@@ -1,4 +1,4 @@
-// Scoring (PLAN.md §6), shared by the browser and the golden tests.
+// Scoring, shared by the browser and the golden tests.
 //
 // Every comparison takes text already in normalizeText() form. A name match
 // is a blend of Jaro-Winkler on the whole string and a fuzzy token-set ratio,
@@ -382,7 +382,7 @@ export function informativeness(
 export type MatchField = "name" | "identifier" | "address" | "remarks";
 
 /**
- * Field priority (§6): name > identifier > address > remarks. A name or an
+ * Field priority: name > identifier > address > remarks. A name or an
  * exact identifier can reach 100; an address or remarks match is capped
  * below, so with equal text the name match ranks first.
  */
@@ -399,7 +399,11 @@ export const WEAK_ALIAS_PENALTY = 10;
 /** Points off when the match needed transliteration (lossy). */
 export const TRANSLITERATION_PENALTY = 3;
 
-/** The default minimum score (§6), confirmed against the golden set. */
+/**
+ * The default minimum score. On the golden set, 85 loses 6 % of the expected
+ * matches and 75 lets in about four times as many false positives
+ * (docs/design.md has the table; `pnpm golden` measures it again).
+ */
 export const DEFAULT_MIN_SCORE = 80;
 
 export function toScore(

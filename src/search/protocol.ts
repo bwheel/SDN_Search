@@ -6,7 +6,7 @@ import type { LoadTimings } from "./load.ts";
 
 export type TierState = "idle" | "loading" | "ready" | "error";
 
-/** What the UI shows while loading (§6: "searching names; addresses & remarks loading…"). */
+/** What the UI shows while loading ("searching names; addresses & remarks loading…"). */
 export interface SearchStatus {
   /** Tier 1: names. Searches wait for it. */
   names: TierState;

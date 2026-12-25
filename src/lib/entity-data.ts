@@ -1,5 +1,5 @@
-// Build-time data for the entity, tombstone and change pages (PLAN.md §7.1,
-// §7.2): every entity, tombstone and change log in the snapshot the site is
+// Build-time data for the entity, tombstone and change pages:
+// every entity, tombstone and change log in the snapshot the site is
 // built from, plus the indexes the pages need (relationships in both
 // directions, each entry's history). Loaded once per build and shared by all
 // pages. Only runs in Node.
@@ -53,7 +53,7 @@ async function load(): Promise<EntityData> {
   for (const d of infos) {
     for (const e of (await readEntities(root, d.id)) ?? []) entities.set(e.id, e);
     for (const t of await readTombstones(root, d.id)) {
-      // A re-listed entry loses its tombstone (§5.4); if one lingers, the live page wins.
+      // A re-listed entry loses its tombstone; if one lingers, the live page wins.
       if (!entities.has(t.id)) tombstones.set(t.id, t);
     }
   }

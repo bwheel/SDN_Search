@@ -1,11 +1,12 @@
-// CSV export of the current results (PLAN.md §2 "CSV export"). Built in the
+// CSV export of the current results. Built in the
 // browser from the results already on the page: nothing is sent anywhere.
 //
 // The format follows the downloads (src/lib/downloads.ts): UTF-8 without a
 // byte-order mark, CRLF line endings, RFC 4180 quoting, lists joined with
 // "; ". On top, text cells that a spreadsheet would read as a formula
 // (starting with = + - @, a tab or a carriage return) get a leading
-// apostrophe, as OWASP advises for files people open in Excel.
+// apostrophe, as OWASP advises for files people open in Excel. The downloads
+// keep such cells as they are, because they are data files.
 
 import { MULTI_SEPARATOR } from "../../lib/downloads.ts";
 import type { SearchResult } from "../engine.ts";
@@ -47,7 +48,7 @@ export function csvCell(value: string | number | undefined): string {
 const record = (values: readonly (string | number | undefined)[]) =>
   `${values.map(csvCell).join(",")}\r\n`;
 
-/** The entity page for a result (built in Phase 5). */
+/** The entity page for a result. */
 export const entityPath = (dataset: string, sourceId: string): string =>
   `entity/${encodeURIComponent(dataset)}/${encodeURIComponent(sourceId)}/`;
 

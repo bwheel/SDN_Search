@@ -6,7 +6,7 @@ import searchIndex from "./src/integrations/search-index.ts";
 import { isEntityUrl, sitemapFilter, tombstonePaths } from "./src/lib/sitemap.ts";
 
 const base = "/SDN_Search";
-// Tombstones are noindex (PLAN.md §2), so the sitemap leaves them out.
+// Tombstones are noindex, so the sitemap leaves them out.
 const tombstones = await tombstonePaths(base);
 
 export default defineConfig({

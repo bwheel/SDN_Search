@@ -5,7 +5,7 @@
 //   desktop / main     the same work on the main thread, for comparison
 //   mobile / main      Lighthouse's mobile profile: Slow 4G (1.6 Mbps, 150 ms
 //                      RTT) and 4× CPU slowdown. DevTools throttling does not
-//                      reach workers (PLAN.md §13.3), so this runs on the
+//                      reach workers, so this runs on the
 //                      main thread as a proxy.
 //
 // Usage: pnpm bench:search [--index data/index] [--runs 3]

@@ -1,6 +1,6 @@
 # Plan: submit the site to search engines
 
-Status: **not started** · From PLAN.md §20.4, open item 3 (§16.5.2, §18.5.4) · Written 2026-12-22
+Status: **deferred until the site has its new URL**; replace the addresses below with the new one · Written 2026-12-22
 
 ## Goal
 
@@ -37,10 +37,10 @@ Crawlers read `robots.txt` only at the domain root (`https://bwheel.github.io/ro
 
 ## Optional follow-up: `<lastmod>`
 
-The sitemap has no `<lastmod>` dates, so engines see added and removed URLs but not which entity pages changed. The pipeline already knows each entity's last change date (the history on entity pages, §18). Adding it through `@astrojs/sitemap`'s `serialize` option would help recrawls. Small change; decide after the sitemap is accepted.
+The sitemap has no `<lastmod>` dates, so engines see added and removed URLs but not which entity pages changed. The pipeline already knows each entity's last change date (the history on entity pages). Adding it through `@astrojs/sitemap`'s `serialize` option would help recrawls. Small change; decide after the sitemap is accepted.
 
 ## Done when
 
 - Both engines show the sitemap as read successfully.
 - Verification codes are in `src/site.config.ts` on `master`.
-- PLAN.md §20.4 item 3 is marked done.
+- This plan is deleted, with its mention in `docs/design.md`.

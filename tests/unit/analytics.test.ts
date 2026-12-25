@@ -1,4 +1,4 @@
-// GoatCounter counting (PLAN.md §7.4): the inline script sends the page path
+// GoatCounter counting: the inline script sends the page path
 // and nothing else, only on the production host, after load.
 
 import { runInNewContext } from "node:vm";

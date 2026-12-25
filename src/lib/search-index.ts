@@ -1,4 +1,4 @@
-// Build-time access to the search index (PLAN.md §6, §15.7.1): its manifest,
+// Build-time access to the search index: its manifest,
 // which the search page embeds, the files the build serves at /search/, and
 // the filter options (types, programs, countries) the page lists. Only runs
 // in Node (page frontmatter and integrations), never in the browser.

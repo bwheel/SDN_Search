@@ -1,5 +1,5 @@
-// pnpm data:fixture: build data/fixture/ (the §5.3 snapshot layout) from each
-// adapter's committed fixture, refreshing from every fixture version in turn
+// pnpm data:fixture: build data/fixture/ (a snapshot, laid out as in
+// snapshot.ts) from each adapter's committed fixture, refreshing from every fixture version in turn
 // so the snapshot also has a change log and tombstones. The output is
 // deterministic: timestamps come from each version's dataAsOf.
 //

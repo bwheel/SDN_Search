@@ -1,5 +1,5 @@
 // A basic web app manifest: name, icons and colors for "add to home screen"
-// and browser UI. Not a PWA: there is no service worker (PLAN.md §7.1).
+// and browser UI. Not a PWA: there is no service worker.
 import type { APIRoute } from "astro";
 import { url } from "../lib/url.ts";
 import { site } from "../site.config.ts";

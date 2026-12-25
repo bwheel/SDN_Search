@@ -1,7 +1,7 @@
 name: Refresh data
 
 # Checks the sanctions lists for new data, commits the result to the `data`
-# branch and deploys the site (PLAN.md §4, §5.4, §9).
+# branch and deploys the site.
 #
 # - Commits to `data` as github-actions[bot], with the refresh's own message
 #   (`ofac-sdn: data as of 2026-12-18 (+12 −3 ~41)`).
@@ -63,8 +63,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # §5.4 steps 1–6. The JSON summary goes to refresh.json, the report to
-      # refresh.log; both are kept as an artifact and feed the failure issue.
+      # Check, fetch, parse, validate, sanity checks and diff. The JSON
+      # summary goes to refresh.json, the report to refresh.log; both are kept as an artifact and feed the failure issue.
       - name: Refresh
         env:
           FORCE: ${{ inputs.force }}

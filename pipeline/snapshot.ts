@@ -1,4 +1,4 @@
-// Reading and writing a snapshot directory (PLAN.md §5.3):
+// Reading and writing a snapshot directory:
 //
 //   datasets/<id>/meta.json        SourceMeta
 //   datasets/<id>/entities.ndjson  one entity per line, sorted by id

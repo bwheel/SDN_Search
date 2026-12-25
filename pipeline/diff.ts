@@ -1,5 +1,5 @@
 // Diff two snapshots of a dataset, produce the change set for
-// changes/<date>.json, and keep tombstones.json up to date (PLAN.md §5.3, §5.4).
+// changes/<date>.json, and keep tombstones.json up to date.
 
 import type { ChangeSet, Entity, Tombstone } from "../src/lib/schema.ts";
 

@@ -1,6 +1,6 @@
 // robots.txt. Crawlers only read it at the domain root, so on GitHub Pages
-// under /SDN_Search/ it takes effect only once the site has its own domain
-// (PLAN.md §12). The sitemap is also linked from every page's <head>.
+// under /SDN_Search/ it takes effect only once the site has its own domain.
+// The sitemap is also linked from every page's <head>.
 import type { APIRoute } from "astro";
 import { absoluteUrl } from "../lib/url.ts";
 

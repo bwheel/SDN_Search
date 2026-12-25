@@ -1,4 +1,4 @@
-// The downloadable files per dataset (PLAN.md §5.5) and their columns. The
+// The downloadable files per dataset and their columns. The
 // pipeline writes them from this spec, and the Data page renders its field
 // reference from the same spec, so the two never drift apart.
 

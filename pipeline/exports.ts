@@ -1,4 +1,4 @@
-// Downloads per dataset (PLAN.md §5.5), built from a snapshot at build time:
+// Downloads per dataset, built from a snapshot at build time:
 //   entities.json  full nested entities
 //   entities.csv, names.csv, addresses.csv, identifiers.csv, facts.csv,
 //   relationships.csv

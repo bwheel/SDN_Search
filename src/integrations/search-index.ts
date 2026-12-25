@@ -1,5 +1,5 @@
 // Astro integration: serves the search index (pnpm index:build) at
-// /search/ (PLAN.md §15.7.1). The build copies the manifest and the files it
+// /search/. The build copies the manifest and the files it
 // names; `astro dev` serves them straight from the index folder.
 
 import { copyFile, mkdir, readFile } from "node:fs/promises";

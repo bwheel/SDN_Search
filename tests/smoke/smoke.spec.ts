@@ -1,4 +1,4 @@
-// Smoke test of a full build, run by deploy.yml before it deploys (PLAN.md §9)
+// Smoke test of a full build, run by deploy.yml before it deploys
 // and by CI on the fixture. It reads the same snapshot as the build
 // ($SSS_DATA_DIR, else data/live, else data/fixture) and picks its entries
 // from it, so it holds for any data: search finds a listed entry and opens its
@@ -135,7 +135,7 @@ test("each list's data page serves every download", async ({ page, request }) =>
 });
 
 test("search index, sitemap, robots.txt and 404", async ({ request }) => {
-  // Every index file the manifest names is served (PLAN.md §15.6.7).
+  // Every index file the manifest names is served.
   const manifestRes = await request.get("search/manifest.json");
   expect(manifestRes.ok()).toBe(true);
   const manifest = (await manifestRes.json()) as Manifest;

@@ -1,4 +1,4 @@
-// The golden search set (PLAN.md §6): real queries and the OFAC SDN entities
+// The golden search set: real queries and the OFAC SDN entities
 // they must find, against the live snapshot (dataAsOf 2026-12-18).
 //
 // expect  entities that must score at or above the threshold (recall)

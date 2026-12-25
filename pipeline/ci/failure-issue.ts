@@ -1,6 +1,6 @@
 // The body of the `refresh-failure` issue that .github/workflows/refresh.yml
-// opens, or comments on, when a refresh or its deploy fails (PLAN.md §5.4
-// step 9). Prints Markdown on stdout:
+// opens, or comments on, when a refresh or its deploy fails.
+// Prints Markdown on stdout:
 //
 //   node pipeline/ci/failure-issue.ts --run-url <url> --refresh <result>
 //     --deploy <result> [--report refresh.json] [--log refresh.log]

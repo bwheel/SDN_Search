@@ -1,4 +1,4 @@
-// Build the search index (PLAN.md §6) from a snapshot, for every dataset in
+// Build the search index from a snapshot, for every dataset in
 // the registry. File layout: src/search/format.ts.
 //
 // CLI: node pipeline/build-index.ts [--data-dir <snapshot>] [--out data/index]

@@ -1,7 +1,7 @@
 ---
-// The search UI (PLAN.md §6, §7.1): markup and styles here, behaviour in
+// The search UI: markup and styles here, behaviour in
 // src/search/ui/app.ts. The index manifest is embedded so the worker starts
-// loading names without fetching it first (§15.7.1).
+// loading names without fetching it first.
 //
 // Everything here needs JavaScript (.js-only); without it the home page shows
 // its no-JS notice instead. The search box has no `name`, so even a form
@@ -88,7 +88,7 @@ const { kinds, programs, countries } = index.filters;
     <progress id="search-progress" max="100" value="0" aria-label="Search index loaded"></progress>
   </div>
 
-  {/* Announces result counts to screen readers (§7.3). */}
+  {/* Announces result counts to screen readers. */}
   <div id="search-live" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <div id="search-error" class="notice" role="alert" hidden>
