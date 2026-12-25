@@ -1,7 +1,7 @@
 name: Deploy
 
 # Builds the full site from the code on this ref and a snapshot from the `data`
-# branch, smoke-tests it, and deploys it to GitHub Pages (PLAN.md §4, §9).
+# branch, smoke-tests it, and deploys it to GitHub Pages.
 #
 # - push to master: a code change goes live with the current data.
 # - workflow_call: refresh.yml, after it committed new data (passes the commit).
@@ -73,7 +73,7 @@ jobs:
           git log -1 --format='%H %s'
 
       # Downloads and the search index from the same snapshot as the pages:
-      # the build stops if either was made from another one (§16.4.3, §17.5.3).
+      # the build stops if either was made from another one.
       - name: Downloads
         run: pnpm data:export --data-dir data/live
       - name: Search index
@@ -88,7 +88,7 @@ jobs:
             pnpm build
           fi
           echo "BUILD_MS=$(( $(date +%s%3N) - start ))" >> "$GITHUB_ENV"
-      # Size against the 1 GB Pages limit, per list (§18.5.1); fails above it.
+      # Size against the 1 GB Pages limit, per list; fails above it.
       - name: Site size
         run: node pipeline/ci/site-report.ts --dist dist --build-ms "$BUILD_MS" --time-log build-time.txt
 

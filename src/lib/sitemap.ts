@@ -1,4 +1,4 @@
-// Sitemap rules (PLAN.md §2, §7.1), used by astro.config.mjs: tombstones are
+// Sitemap rules, used by astro.config.mjs: tombstones are
 // noindex, so their URLs are left out; entity pages get their own sitemap
 // chunk. Runs when the config loads, before Astro's env exists, so it reads
 // the snapshot directly and never imports url.ts.

@@ -1,5 +1,5 @@
-// What the refresh job commits to the `data` branch, and whether it deploys
-// (PLAN.md §4, §5.4 steps 7–8). Run by .github/workflows/refresh.yml after
+// What the refresh job commits to the `data` branch, and whether it deploys.
+// Run by .github/workflows/refresh.yml after
 // `node pipeline/refresh.ts`:
 //
 //   node pipeline/ci/refresh-plan.ts --report refresh.json --data-dir data/live

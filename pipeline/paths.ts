@@ -5,7 +5,7 @@
 //   data/raw/<id>/  downloaded source files
 //   data/exports/   downloads built from a snapshot (pnpm data:export)
 //
-// A snapshot directory has the layout of the `data` branch (PLAN.md §5.3).
+// A snapshot directory has the layout of the `data` branch (see snapshot.ts).
 // Locally, data/live is a worktree of that branch:
 //   git worktree add data/live data
 // The workflows check the branch out there too (refresh.yml, deploy.yml).

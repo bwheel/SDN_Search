@@ -1,5 +1,5 @@
 /*
- * Design tokens (PLAN.md §7.3): a calm, neutral civic palette with one accent.
+ * Design tokens: a calm, neutral civic palette with one accent.
  *
  * Every color is written once as light-dark(<light>, <dark>). Which half
  * applies follows `color-scheme` on the root element:
@@ -8,6 +8,9 @@
  *   - data-theme="dark"  → dark.
  * The inline script in Head.astro sets data-theme from localStorage before
  * first paint, so a saved choice never flashes the other theme.
+ *
+ * light-dark() needs Chrome/Edge 123, Firefox 120 or Safari 17.5 (all 2024).
+ * Older browsers show default colors, which are still readable.
  *
  * tests/unit/contrast.test.ts checks the text and UI pairs below against
  * WCAG 2.2 AA in both themes. Keep the pairs it lists in step with this file.

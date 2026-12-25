@@ -1,11 +1,11 @@
-// The search state in the page address (PLAN.md §7.1, decision of
-// 2026-12-21): a URL fragment, `#q=…&kind=…&program=…&country=…&min=…`.
+// The search state in the page address: a URL fragment,
+// `#q=…&kind=…&program=…&country=…&min=…`.
 // Browsers never send the fragment to the server, so a search stays on the
 // device even when its link is reloaded, bookmarked or shared.
 //
 // Pure functions only, shared by the search page and the 404 page's form.
 
-/** The default minimum score (§6, §15.4). Kept here, not imported from the scorer, to keep this module tiny. */
+/** The default minimum score. Kept here, not imported from the scorer, to keep this module tiny. */
 export const DEFAULT_MIN = 80;
 
 /** How long a query may be; longer ones are cut. */
@@ -82,7 +82,7 @@ export const hasFilters = (s: SearchState): boolean =>
   !!(s.kind || s.program || s.country || s.min !== DEFAULT_MIN);
 
 /**
- * An old-style address (`/?q=putin&kind=person`, as §7.1 first had it) moved
+ * An old-style address (`/?q=putin&kind=person`, the first design) moved
  * into the fragment: the search keys leave the query string and become the
  * fragment, unless the fragment already holds a search, which wins. Returns
  * the new path + query + fragment, or null if the address has no search keys

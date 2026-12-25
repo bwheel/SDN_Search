@@ -1,4 +1,4 @@
-// The search Web Worker (PLAN.md §6): loads the prebuilt index in tiers and
+// The search Web Worker: loads the prebuilt index in tiers and
 // answers searches, so typing never waits on the main thread. Started by
 // client.ts; the protocol is in protocol.ts.
 //

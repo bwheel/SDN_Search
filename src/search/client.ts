@@ -1,5 +1,6 @@
-// The page side of search (PLAN.md §6): starts the worker, reports loading
-// status, and turns searches into promises. Phase 4's search UI uses this.
+// The page side of search: starts the worker, reports loading
+// status, and turns searches into promises. The search page
+// (ui/app.ts) uses this.
 //
 //   const client = new SearchClient({
 //     manifestUrl: `${import.meta.env.BASE_URL}search/manifest.json`,

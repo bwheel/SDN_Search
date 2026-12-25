@@ -1,5 +1,5 @@
-// Size of the built site against GitHub Pages' 1 GB limit (PLAN.md §12,
-// §18.5.1), with the build's time and memory. Run by deploy.yml after
+// Size of the built site against GitHub Pages' 1 GB limit,
+// with the build's time and memory. Run by deploy.yml after
 // `astro build`:
 //
 //   node pipeline/ci/site-report.ts --dist dist [--build-ms 12345]
@@ -144,7 +144,7 @@ export function siteReport(
     ].join("\n"),
     headroom === null
       ? null
-      : `Room for about **${headroom}** more lists the size of the largest before the limit (PLAN.md §18.5.1).`,
+      : `Room for about **${headroom}** more lists the size of the largest before the limit (docs/design.md, Size and speed).`,
     buildParts.length ? `Astro build: ${buildParts.join(", ")}.` : null,
   ];
   const md = `${paragraphs.filter((p) => p !== null).join("\n\n")}\n`;

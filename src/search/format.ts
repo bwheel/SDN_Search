@@ -1,4 +1,4 @@
-// The search index files (PLAN.md §6), written by pipeline/build-index.ts and
+// The search index files, written by pipeline/build-index.ts and
 // read by src/search/engine.ts. Rows are tuples, not objects, to keep the
 // files small; the types below name each position.
 //

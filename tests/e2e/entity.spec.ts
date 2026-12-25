@@ -1,4 +1,4 @@
-// Entity and tombstone pages against the fixture (PLAN.md §7.2, §10):
+// Entity and tombstone pages against the fixture:
 // header and official record, each section, relationships both ways,
 // history, tombstones, printing, and axe on the page shapes the route
 // template has (pages.spec.ts covers 1001 and the tombstone in every theme).

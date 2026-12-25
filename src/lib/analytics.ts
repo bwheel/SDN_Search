@@ -1,10 +1,11 @@
-// GoatCounter page-view counting (PLAN.md §7.4), as a small inline script
+// GoatCounter page-view counting, as a small inline script
 // instead of GoatCounter's count.js, so no third-party script is loaded
-// (§2: no third-party CDNs) and exactly one thing is sent: the page path.
+// (the site loads nothing from third parties) and exactly one thing is sent:
+// the page path.
 //
 // What the request carries, by design:
 // - `p` = location.pathname. Never the query string, never the fragment
-//   (where searches live, §7.1), never the title or screen size.
+//   (where searches live), never the title or screen size.
 // - No Referer header (referrerPolicy "no-referrer") and no cookies
 //   (credentials "omit"), so not even this site's own address goes along.
 // GoatCounter itself still sees the request's IP address and User-Agent; its

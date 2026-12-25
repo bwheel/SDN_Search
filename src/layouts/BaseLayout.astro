@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { title, description, noindex } = Astro.props;
-// Page-view counting (PLAN.md §7.4): only when a GoatCounter site code is set.
+// Page-view counting: only when a GoatCounter site code is set.
 const analytics =
   site.goatcounter && Astro.site ? goatcounterScript(site.goatcounter, Astro.site.hostname) : null;
 ---

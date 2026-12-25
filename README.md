@@ -52,15 +52,15 @@ anywhere, even when a link is shared. See the site's
 
 - **`master`** holds the code. **`data`** (an orphan branch) holds the normalized
   snapshots and the change logs; nothing generated is committed to `master`.
-- The refresh rebuilds and deploys only when the publisher's data has changed.
-  If the source fails to parse, fails validation or changes suspiciously much,
-  nothing is deployed, the live site keeps the last good data, and an issue
-  labelled `refresh-failure` is opened.
+- Every successful check is committed and deployed, because the site shows when
+  each list was last checked. If the source fails to parse, fails validation
+  or changes suspiciously much, nothing is deployed, the live site keeps the last
+  good data, and an issue labelled `refresh-failure` is opened.
 - Everything is TypeScript: a streaming data pipeline (`pipeline/`) and an
   [Astro](https://astro.build/) static site (`src/`), sharing one schema.
 
-[PLAN.md](PLAN.md) holds the design, the decisions behind it and the
-measurements from each phase of the rewrite.
+[docs/design.md](docs/design.md) explains the decisions behind this, with the
+evidence and the known limits.
 
 ## Development
 
@@ -125,7 +125,7 @@ snapshot.
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | pull requests, pushes to `master` | Lint, typecheck, unit tests, golden tests against the `data` branch, fixture build, Playwright + axe, smoke test |
-| `refresh.yml` | daily at 23:05 UTC, or by hand (`force` input) | Refresh, commit to `data`, deploy if the data changed; open or close a `refresh-failure` issue |
+| `refresh.yml` | daily at 23:05 UTC, or by hand (`force` input) | Refresh, commit to `data`, deploy; open or close a `refresh-failure` issue |
 | `deploy.yml` | pushes to `master`, called by the refresh, or by hand | Build the full site from `master` + `data`, report its size, smoke-test it, deploy to GitHub Pages |
 
 To redeploy from fresh data by hand: `gh workflow run refresh.yml -f force=true`.

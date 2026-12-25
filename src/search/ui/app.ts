@@ -1,4 +1,4 @@
-// The search page (PLAN.md §6, §7): search box, filters, results with match
+// The search page: search box, filters, results with match
 // explanations, loading / empty / error states, the address-bar state, a
 // live region, keyboard shortcuts, CSV export and printing.
 //
