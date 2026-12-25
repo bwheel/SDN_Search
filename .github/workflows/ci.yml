@@ -29,7 +29,7 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       # The golden search tests (tests/golden/) need real data: the snapshot
-      # on the `data` branch (PLAN.md §15.6.9). data/ is gitignored, so Biome
+      # on the `data` branch. data/ is gitignored, so Biome
       # and the fixture build never see it.
       - name: Check out the data branch (golden search tests)
         uses: actions/checkout@v7
@@ -41,7 +41,7 @@ jobs:
         run: pnpm test
         env:
           SSS_GOLDEN_DATA_DIR: ${{ github.workspace }}/data/golden
-      # The build uses the committed fixture, never live data (PLAN.md §9).
+      # The build uses the committed fixture, never live data.
       - name: Fixture data
         run: pnpm data:fixture
       - name: Downloads

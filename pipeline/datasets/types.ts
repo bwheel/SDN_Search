@@ -1,4 +1,4 @@
-// The dataset adapter interface (PLAN.md §5.1). Each dataset is one module in
+// The dataset adapter interface. Each dataset is one module in
 // pipeline/datasets/<id>/ that implements it; everything downstream (diff,
 // sanity checks, exports, index, pages) loops over the registry and never
 // hard-codes a dataset.

@@ -1,4 +1,4 @@
-// The common entity schema (PLAN.md §5.2), shared by the data pipeline and the
+// The common entity schema, shared by the data pipeline and the
 // site. Every dataset adapter maps its source into these shapes, and every
 // entity is validated against them before it is written.
 //
@@ -151,7 +151,7 @@ export type Fact = z.infer<typeof Fact>;
 export type Relationship = z.infer<typeof Relationship>;
 export type Entity = z.infer<typeof Entity>;
 
-// ── Files in the data snapshot (PLAN.md §5.3) ─────────────────────────────
+// ── Files in the data snapshot ─────────────────────────────────────────────
 
 /** datasets/<id>/meta.json */
 export const SourceMeta = z.strictObject({

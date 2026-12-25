@@ -9,7 +9,7 @@ interface Route {
   noindex?: boolean;
 }
 
-/** Every route template the site has (PLAN.md §7.1), relative to the base URL. */
+/** Every route template the site has, relative to the base URL. */
 export const ROUTES: readonly Route[] = [
   { path: "./", name: "home", h1: "Sanctions Search" },
   { path: "about/", name: "about", h1: "About" },

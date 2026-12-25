@@ -9,10 +9,10 @@
 //                    (1.6 Mbps shared by all responses, 150 ms before each
 //                    response starts), so the worker's index downloads are
 //                    throttled too. DevTools throttling does not reach
-//                    workers (PLAN.md §13.3), so this is the only way to slow
+//                    workers, so this is the only way to slow
 //                    the real path down. The page's main thread also gets 4×
 //                    CPU throttling; the worker runs at full speed.
-// For the main-thread Slow 4G + 4× CPU proxy of PLAN.md §15.5, use
+// For the main-thread Slow 4G + 4× CPU proxy, use
 // `pnpm bench:search`.
 //
 // Usage: pnpm build && pnpm bench:page [--dist dist] [--runs 5] [--query "vladimir putin"]

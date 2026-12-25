@@ -1,7 +1,7 @@
 ---
 // /changes/<date>/: one update, per list: entries added, removed and changed,
 // each linked to its page (a tombstone for removed entries). Change logs carry
-// names (§14.3.5), so nothing here needs the entities themselves.
+// names, so nothing here needs the entities themselves.
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { type EntityData, getEntityData, pageRef } from "../../lib/entity-data.ts";
@@ -33,7 +33,7 @@ interface Props {
 const { log, newer, older } = Astro.props;
 const data: EntityData = await getEntityData();
 const when = formatDate(log.date);
-// Names in each group are listed alphabetically (§19.6.4), not in id order.
+// Names in each group are listed alphabetically, not in id order.
 const sets = Object.entries(log.datasets).map(([id, set]) => ({
   dataset: data.datasets.get(id)!,
   set: {

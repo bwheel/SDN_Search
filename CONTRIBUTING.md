@@ -43,7 +43,8 @@ running example is the OFAC SDN adapter in `pipeline/datasets/ofac-sdn/`.
 - **Size.** The OFAC SDN list makes about 263 MB of site (entity pages plus
   downloads), and GitHub Pages allows 1 GB in all. `deploy.yml` prints a size
   report per list, warns at 75 % and fails above 100 %. A list of similar size
-  fits; a much bigger one needs a plan first (see PLAN.md §18.5.1).
+  fits; a much bigger one needs a plan first (see
+  [Size and speed](docs/design.md#size-and-speed)).
 
 ### 2. Write the adapter
 

@@ -32,7 +32,8 @@ export const ofacSdn: DatasetAdapter = {
   // The export endpoint answers HEAD with Last-Modified. Comparing it with the
   // value stored last time avoids downloading 111 MB when nothing changed. If
   // HEAD fails or gives no date, report "changed": fetch() then compares
-  // sha256, so the worst case is one unnecessary download.
+  // sha256, so the worst case is one unnecessary download. Store the value HEAD
+  // gives: the download is redirected, and its Last-Modified is seconds off.
   async checkForUpdate(prev): Promise<UpdateCheck> {
     let lastModified: string | undefined;
     try {

@@ -1,4 +1,4 @@
-// Fetching the index files into a SearchEngine (PLAN.md §6, tiered loading).
+// Fetching the index files into a SearchEngine, in tiers.
 // Used by the worker, and by the benchmark on the main thread (DevTools CPU
 // throttling does not reach workers, so mobile timings are taken there).
 

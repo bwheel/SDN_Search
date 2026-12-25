@@ -1,4 +1,4 @@
-// The search engine (PLAN.md §6). Pure computation over loaded index files:
+// The search engine. Pure computation over loaded index files:
 // src/search/worker.ts runs it in a Web Worker in the browser, and the golden
 // tests run it in Node, so both exercise exactly the same code.
 //
@@ -49,7 +49,7 @@ export interface SearchOptions {
   minScore?: number;
   /** At most this many results. Default 100. */
   limit?: number;
-  /** Only entities that pass every filter given (§7.1: kind, program, country). */
+  /** Only entities that pass every filter given (kind, program, country). */
   filter?: SearchFilter;
 }
 
@@ -73,7 +73,7 @@ export interface EntitySummary {
   listedOn?: string;
 }
 
-/** What matched, for the match explanation (§6). */
+/** What matched, for the match explanation. */
 export interface Match {
   field: MatchField;
   /** The matching name, identifier number, address or remarks, as the source writes it. */

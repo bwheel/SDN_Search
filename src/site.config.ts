@@ -8,13 +8,13 @@ export const site = {
     "Free, private search of the OFAC SDN sanctions list. Fuzzy name matching, ID numbers and addresses, updated daily. Searches never leave your device.",
   repoUrl: "https://github.com/bwheel/SDN_Search",
   /**
-   * How often the refresh job checks for new data (PLAN.md §9): the cron in
+   * How often the refresh job checks for new data: the cron in
    * .github/workflows/refresh.yml (tests/unit/toolchain.test.ts keeps them in step).
    * No time of day: GitHub often starts scheduled runs hours late.
    */
   refreshSchedule: "every day",
   /**
-   * GoatCounter site code, e.g. "sss" for sss.goatcounter.com (PLAN.md §7.4).
+   * GoatCounter site code, e.g. "sss" for sss.goatcounter.com.
    * Unset: no analytics at all. Set: every page counts its path once loaded
    * (src/lib/analytics.ts), and the Privacy page describes it.
    */
@@ -23,7 +23,7 @@ export const site = {
   themeColor: { light: "#ffffff", dark: "#14171b" },
 } as const;
 
-/** Header navigation (PLAN.md §7.3). */
+/** Header navigation. */
 export const nav = [
   { href: "", label: "Search" },
   { href: "changes/", label: "Changes" },

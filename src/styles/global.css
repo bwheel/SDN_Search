@@ -268,7 +268,9 @@ textarea {
   }
 }
 
-/* The inline script in Head.astro adds .js to <html> before first paint. */
+/* The inline script in Head.astro adds .js to <html> before first paint.
+   A class, not <noscript>: Chromium with scripting disabled (as Playwright does
+   it) parses <noscript> as text. */
 .js .no-js-only {
   display: none;
 }
@@ -294,7 +296,7 @@ html:not(.js) .js-only {
   border: 0;
 }
 
-/* Base print rules; the search (Phase 4) and entity (Phase 5) pages add theirs. */
+/* Base print rules; the search and entity pages add theirs. */
 @media print {
   :root {
     color-scheme: light;

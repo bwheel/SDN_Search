@@ -1,8 +1,8 @@
-// Refresh one dataset's snapshot (PLAN.md §5.4 steps 1–6):
+// Refresh one dataset's snapshot (docs/design.md, Data pipeline):
 // check → fetch → parse → validate → sanity checks → diff → write.
 //
 // Committing to the `data` branch, deploying and failure issues
-// are .github/workflows/refresh.yml with pipeline/ci/ (PLAN.md §5.4, §9).
+// are .github/workflows/refresh.yml with pipeline/ci/.
 //
 // CLI: node pipeline/refresh.ts [--dataset ofac-sdn] [--out data/live]
 //        [--source file.xml] [--force]
@@ -90,7 +90,7 @@ export interface RefreshSummary {
   diff?: { added: number; removed: number; modified: number };
   changeLog?: string;
   /**
-   * For the `data` branch commit (PLAN.md §5.4 step 7). Every successful
+   * For the `data` branch commit. Every successful
    * refresh writes at least `lastChecked`; absent only when it failed.
    */
   commitMessage?: string;

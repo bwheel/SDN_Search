@@ -1,4 +1,4 @@
-// The workflow helpers in pipeline/ci/ (PLAN.md §4, §5.4, §9): the refresh
+// The workflow helpers in pipeline/ci/: the refresh
 // plan, the failure issue, and the site size report.
 
 import { execFileSync, spawnSync } from "node:child_process";

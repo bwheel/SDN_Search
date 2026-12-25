@@ -17,7 +17,7 @@ async function snapshotFiles(root: string): Promise<Record<string, string>> {
 }
 
 describe("pnpm data:fixture", () => {
-  it("builds the §5.3 layout, with a change log and a tombstone", async () => {
+  it("builds a snapshot, with a change log and a tombstone", async () => {
     const dir = await tempDir();
     const summaries = await buildFixture(dir, [ofacSdn]);
     expect(summaries.map((s) => s.status)).toEqual(["baseline", "updated"]);

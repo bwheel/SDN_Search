@@ -1,4 +1,4 @@
-// RSS items for the change logs (PLAN.md §7.1, §18): one item per update
+// RSS items for the change logs: one item per update
 // date, titled with the counts per list, holding the names added, removed and
 // changed as links. Long lists are cut, with a link to the date's page.
 
@@ -6,7 +6,10 @@ import { changeCounts, countsText, fieldList } from "./entity-view.ts";
 import { formatCount, formatDate } from "./format.ts";
 import type { ChangeLog } from "./schema.ts";
 
-/** At most this many names per list and kind of change in one item. */
+/**
+ * At most this many names per list and kind of change in one item. They stay in
+ * id order: sorted by name, every cut list would start with "A" and digits.
+ */
 export const FEED_NAMES_PER_GROUP = 50;
 
 export interface FeedContext {

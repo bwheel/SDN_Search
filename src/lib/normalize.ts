@@ -1,4 +1,4 @@
-// Normalization shared by the index build and the browser (PLAN.md §6).
+// Normalization shared by the index build and the browser.
 //
 // normalizeText() is the canonical form every name, address and query goes
 // through before it is indexed or compared. It never throws and never
@@ -8,7 +8,9 @@
 // transliterate() adds an ASCII reading of non-Latin text, so `Путин` and
 // `putin` meet. It takes the character table as an argument: the build passes
 // `any-ascii`, the browser passes the tables the build exported from it
-// (translitTable()), so both produce the same output.
+// (translitTable()), so both produce the same output. The browser fetches a
+// table only when a query needs it (5 KB gzipped for alphabets, 73 KB for CJK);
+// the whole package would add 219 KB gzipped to every visit.
 
 /**
  * Exact-lookup form of an ID number: NFKC, upper case, and every character

@@ -1,4 +1,4 @@
-// Rendering one search result (PLAN.md §6 match explanation): name linking to
+// Rendering one search result: name linking to
 // the entity page, score with its label in words, type, programs, countries,
 // listing date, and what matched with the matching words highlighted.
 //

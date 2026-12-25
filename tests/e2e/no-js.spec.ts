@@ -1,4 +1,4 @@
-// Content pages work without JavaScript (PLAN.md §7.3, §10).
+// Content pages work without JavaScript.
 
 import { expect, test } from "@playwright/test";
 import { BG, bodyBackground, ROUTES, themes } from "./helpers.ts";

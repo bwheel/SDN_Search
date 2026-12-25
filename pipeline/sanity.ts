@@ -1,6 +1,6 @@
-// Sanity checks that block a refresh (PLAN.md §5.4 step 5). They catch a
+// Sanity checks that block a refresh. They catch a
 // broken or truncated source before it reaches the site. A manual run can
-// override them with --force (workflow_dispatch input `force` in Phase 6).
+// override them with --force (workflow_dispatch input `force`).
 
 import type { Entity, SourceMeta } from "../src/lib/schema.ts";
 import type { EntityDiff } from "./diff.ts";
