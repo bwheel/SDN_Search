@@ -1,6 +1,6 @@
 # Plan: submit the site to search engines
 
-Status: **not started** · From PLAN.md §20.4, open item 3 (§16.5.2, §18.5.4) · Written 2026-12-22
+Status: **deferred until the site has its new URL** (PLAN.md §22); replace the addresses below with the new one · From PLAN.md §20.4, open item 3 (§16.5.2, §18.5.4) · Written 2026-12-22
 
 ## Goal
 
