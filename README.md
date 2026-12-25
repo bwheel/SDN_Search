@@ -20,8 +20,8 @@ changes/
 - The first snapshot of a dataset is a baseline and has no change log.
 - When a publisher has released nothing new, the commit changes only
   `lastChecked` in `meta.json`. The site shows that date.
-- The entity schema is `src/lib/schema.ts` on `master`; the layout is described
-  in `PLAN.md` §5.3.
+- The entity schema is `src/lib/schema.ts` on `master`; the layout is
+  described in `pipeline/snapshot.ts`.
 
 This is an independent copy of public data, not an official source. Always
 verify a possible match on the publisher's own record.
