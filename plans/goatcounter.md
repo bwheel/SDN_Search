@@ -27,13 +27,13 @@ So turning it on is one line plus checks.
    - Optional: make the dashboard public. That would suit a privacy-first site; the Privacy page could link to it.
 4. Tell Claude the code.
 
-## Steps (Claude, on a branch, PR into `rewrite`)
+## Steps (Claude, on a branch, PR into `master`)
 
 1. Set `goatcounter: "<code>"` in `src/site.config.ts`.
 2. Re-read GoatCounter's privacy policy. If it changed since 8 June 2025, update the wording in `src/pages/privacy.astro` and the comment in `src/lib/analytics.ts`.
 3. Run unit tests, the fixture E2E + axe suite and the smoke test. The beacon must not fire in tests (`navigator.webdriver`).
 4. Build and check the output: the inline script is on every page with the right code; the Privacy page shows the analytics paragraphs.
-5. PR into `rewrite`, then `rewrite` → `master` (ask before each merge).
+5. PR into `master` (ask before merging).
 
 ## Check on the live site
 

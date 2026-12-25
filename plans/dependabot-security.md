@@ -24,7 +24,7 @@ Hear about known vulnerabilities in the site's npm dependencies and GitHub Actio
 
 1. Enable the dependency graph and vulnerability alerts: `gh api -X PUT repos/bwheel/SDN_Search/vulnerability-alerts`.
 2. Enable security updates: `gh api -X PUT repos/bwheel/SDN_Search/automated-security-fixes`.
-3. Optional, in a PR into `rewrite`: add a security-updates group to `.github/dependabot.yml`.
+3. Optional, in a PR into `master`: add a security-updates group to `.github/dependabot.yml`.
 4. Look at the Security tab. Triage any existing alerts: fix by update, or dismiss with a reason (build-time only, not reachable).
 
 ## Optional extras (separate decisions)

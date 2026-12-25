@@ -20,7 +20,7 @@ Crawlers read `robots.txt` only at the domain root (`https://bwheel.github.io/ro
 1. **Google Search Console** (owner)
    - Add property → **URL prefix** → `https://bwheel.github.io/SDN_Search/`. A Domain property is not possible: `github.io` is not yours.
    - Choose the **HTML tag** method and copy the `content` value of `<meta name="google-site-verification" content="…">`. Do not press Verify yet.
-2. **Add the verification tag** (Claude, on a branch, PR into `rewrite`)
+2. **Add the verification tag** (Claude, on a branch, PR into `master`)
    - Add `verification: { google?: string; bing?: string }` to `src/site.config.ts`.
    - In `src/layouts/BaseLayout.astro`, emit `<meta name="google-site-verification">` and `<meta name="msvalidate.01">` when set. Home page only is enough; every page is simpler and harmless.
    - Unit test: the tags appear only when the codes are set.
